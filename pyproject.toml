@@ -1,0 +1,15 @@
+[project]
+name = "pac-man"
+version = "0.1.0"
+readme = "README.md"
+authors = [
+    { name = "Oumaima Naanaa", email = "onaanaa@c3r3p14.1337.ma" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "cleanpy>=0.5.1",
+    "mazegenerator",
+]
+
+[tool.uv.sources]
+mazegenerator = { path = "mazegenerator-2.1.0-py3-none-any.whl" }
