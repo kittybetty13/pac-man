@@ -1,0 +1,16 @@
+{
+    "lives": 3,
+    "pacgum": 0,
+
+    # Level configurations
+    "level": [
+        {
+            "width": 10,
+            "height": 10
+        },
+        {
+            "width": 20,
+            "height": 20
+        }
+    ]
+}
