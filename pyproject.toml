@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "mazegenerator",
+    "mlx",
 ]
 
 [project.scripts]
@@ -17,3 +18,4 @@ build-backend = "uv_build"
 
 [tool.uv.sources]
 mazegenerator = { path = "/home/ibel-lot/Downloads/mazegenerator-00001/mazegenerator-2.1.0-py3-none-any.whl" }
+mlx = { path = "/home/ibel-lot/Downloads/mlx-2.2/ubuntu/mlx-2.2-py3-none-any.whl" }
