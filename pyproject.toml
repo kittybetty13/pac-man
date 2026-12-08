@@ -8,7 +8,10 @@ authors = [
 requires-python = ">=3.10"
 dependencies = [
     "cleanpy>=0.5.1",
+    "flake8>=7.4.1",
     "mazegenerator",
+    "mypy>=2.4.1",
+    "pydantic>=2.14.4",
 ]
 
 [tool.uv.sources]

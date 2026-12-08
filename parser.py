@@ -1,23 +1,137 @@
 
-def remove_comments(s: str) -> str:
-    """ Removes comments from a string
-        it supports # 
-    """
-    s = '\n'.join(l for l in s.split("\n") if not l.strip().startswith("#"))
-    return s
+import json
+from pydantic import (
+    BaseModel, Field, field_validator, ValidationInfo, ValidationError
+)
+from pathlib import Path
 
 
-def parser(filepath: str):
-    """ Prases config.json file to get the game config"""
-    try:
-        with open(filepath, "r") as f:
-            content = f.read()
-            print(content)
-            content_w/_comments = remove_comments(content)
-            
-            # load using json
-            # validate content (comparing supported keys and values types)
-            # return dictionnary with game config
-            
-    except OSError as e:
-        raise OSError(f"An I/O error: {e}")
+DEFAULT_MAZE_SIZE = 20
+
+DEFAULT_CONFIG: dict[str, object] = {
+        "highscore_filename": "highscore.json",
+
+        "points_per_pacgum": 10,
+        "points_per_super_pacgum": 50,
+        "points_per_ghost": 200,
+        "seed": 42,
+        "level_max_time": 90,
+        "lives": 3,
+        "pacgum": 42,
+        "level": [
+            {
+                "width": size,
+                "height": size
+            }
+            for size in range(15, 25, 1)
+        ]
+    }
+
+
+class LevelConfig(BaseModel):
+    """ Level Config class """
+    width: int = Field(default=DEFAULT_MAZE_SIZE, ge=15, le=30)
+    height: int = Field(default=DEFAULT_MAZE_SIZE, ge=15, le=30)
+
+
+class GameConfig(BaseModel):
+    """ GameConfig Class """
+    highscore_filename: str = Field(
+        default="highscore.json", pattern=r"\.json$")
+    points_per_pacgum: int = Field(default=10, gt=0)
+    points_per_super_pacgum: int = Field(default=50, gt=0)
+    points_per_ghost: int = Field(default=200, gt=0)
+    seed: int = Field(default=42, gt=0)
+    level_max_time: int = Field(default=90, gt=0)
+    lives: int = Field(default=3, gt=0, le=3)
+    pacgum: int = Field(default=42, gt=10, le=50)
+    level: list[LevelConfig] = Field(min_length=10, max_length=10)
+
+    @field_validator('highscore_filename')
+    @classmethod
+    def highscore_filename_validator(
+        cls, filename: str, info: ValidationInfo
+    ) -> str:
+        """ Validate the highscore filename to not be the config file name"""
+        if info.context is not None:
+            config_filename = info.context.get("config_filename")
+        if filename == config_filename.name:
+            if filename == DEFAULT_CONFIG["highscore_filename"]:
+                return "pac_man_scores.json"
+            raise ValueError("The highscore_filename matches the config file")
+        return filename
+
+
+class Parser:
+    """ Parsing class that parses config file and deliver infos to Engine"""
+    def __init__(self, config_file: Path) -> None:
+        """ Constructor """
+        self.config_filename: Path = config_file
+
+    def remove_full_line_comments(self, content: str) -> str:
+        """ Removes line starting with #
+        """
+        lines = content.split("\n")
+        result = []
+        for line in lines:
+            if not line.strip().startswith("#"):
+                result.append(line)
+        return "".join(result)
+
+    def validate_levels(self, level: dict) -> dict:
+        """ Validate the level list"""
+        try:
+            return LevelConfig(**level).model_dump()
+        except ValidationError as e:
+            for err in e.errors():
+                field = err['loc'][0]
+                field_value = level.get(field)
+                level[field] = DEFAULT_MAZE_SIZE
+                print(
+                    f"{field} was set to invalid value: {field_value} -> "
+                    f"DEFAULT_MAZE_SIZE")
+            return LevelConfig(**level).model_dump()
+
+    def validate_game_config(self, user_config: dict) -> dict:
+        """ Validates config by handling missing or invalid keys and values"""
+        try:
+            all_levels = [self.validate_levels(level) for
+                          level in user_config["level"]]
+            user_config["level"] = all_levels
+            return GameConfig.model_validate(
+                user_config,
+                context={"config_filename": self.config_filename}
+            ).model_dump()
+        except ValidationError as e:
+            for err in e.errors():
+                field = err["loc"][0]
+                if isinstance(field, str):
+                    default_value = DEFAULT_CONFIG[field]
+                    user_config[field] = default_value
+                    print(f"Invalid value for '{field}': received "
+                          f"'{err['input']}'. Reason: {err['msg']}"
+                          f" Using default value: '{default_value}'.")
+            return GameConfig.model_validate(
+                            user_config,
+                            context={"config_filename": self.config_filename}
+                        ).model_dump()
+
+    def load_config(self, filepath: str) -> dict:
+        """ Prases config.json file to get the game config"""
+        user_config = {}
+        try:
+            with open(filepath, "r") as f:
+                content = f.read()
+                content_without_comments = self.remove_full_line_comments(
+                    content
+                    )
+                user_config = json.loads(content_without_comments)
+                return self.validate_game_config(user_config)
+        except OSError as e:
+            print(f"An I/O error: {e}\nAs a result the following default \
+config will be used: {DEFAULT_CONFIG}")
+            return DEFAULT_CONFIG
+        except json.JSONDecodeError as e:
+            print(f"Warning: Invalid Json file format: {e}, \n the following \
+default config will be used: {DEFAULT_CONFIG}")
+            return DEFAULT_CONFIG

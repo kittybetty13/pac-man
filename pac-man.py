@@ -1,8 +1,7 @@
 from maze_wrapper import MazeWrapper
-import json
-from parser import parser
+from parser import Parser
 import sys
-
+from pathlib import Path
 
 
 def main() -> None:
@@ -14,15 +13,14 @@ def main() -> None:
               "The filename file does not matter, "
               "but the file must be a json file.")
     config_file = sys.argv[1]
-    try:
-        parser(config_file)
-        # create maze using config
-        # draw maze
-
-    except IOError as e:
-        print(e)
+    config_path = Path(config_file)
+    p = Parser(config_path)
+    config = p.load_config(config_file)
+    maze = MazeWrapper(
+        width=config["level"][0]["width"], height=config["level"][0]["height"],
+        seed=config["seed"])
+    # draw maze
 
 
 if __name__ == "__main__":
     main()
-
