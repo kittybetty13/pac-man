@@ -1,4 +1,5 @@
 from maze_wrapper import MazeWrapper
+from draw_maze import GameUI
 from parser import Parser
 import sys
 from pathlib import Path
@@ -19,6 +20,7 @@ def main() -> None:
     maze = MazeWrapper(
         width=config["level"][0]["width"], height=config["level"][0]["height"],
         seed=config["seed"])
+    run = GameUI(maze.get_maze()).run_game()
     # draw maze
 
 
