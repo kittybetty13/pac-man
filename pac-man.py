@@ -20,7 +20,7 @@ def main() -> None:
     maze = MazeWrapper(
         width=config["level"][0]["width"], height=config["level"][0]["height"],
         seed=config["seed"])
-    run = GameUI(maze.get_maze()).run_game()
+    run = GameUI(maze.get_maze()).run()
     # draw maze
 
 
