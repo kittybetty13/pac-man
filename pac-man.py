@@ -1,5 +1,5 @@
-from engine.maze_wrapper import MazeWrapper
-from engine.parser import Parser
+from maze_wrapper import MazeWrapper
+from parser import Parser
 import sys
 from pathlib import Path
 from engine.level import Level
@@ -27,8 +27,6 @@ def main() -> None:
     except KeyboardInterrupt:
         sys.exit()
     
-
-    # draw maze
 
 
 if __name__ == "__main__":
