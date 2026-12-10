@@ -12,6 +12,7 @@ dependencies = [
     "mazegenerator",
     "mypy>=2.4.1",
     "pydantic>=2.14.4",
+    "pygame>=2.6.1",
 ]
 
 [tool.uv.sources]

@@ -45,7 +45,7 @@ class GameConfig(BaseModel):
     level_max_time: int = Field(default=90, gt=0)
     lives: int = Field(default=3, gt=0, le=3)
     pacgum: int = Field(default=42, gt=10, le=50)
-    level: list[LevelConfig] = Field(min_length=10, max_length=10)
+    level: list[LevelConfig] = Field(min_length=10)
 
     @field_validator('highscore_filename')
     @classmethod
@@ -89,7 +89,7 @@ class Parser:
                 level[field] = DEFAULT_MAZE_SIZE
                 print(
                     f"{field} was set to invalid value: {field_value} -> "
-                    f"DEFAULT_MAZE_SIZE")
+                    f"{DEFAULT_MAZE_SIZE}")
             return LevelConfig(**level).model_dump()
 
     def validate_game_config(self, user_config: dict) -> dict:
