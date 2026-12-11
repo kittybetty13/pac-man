@@ -55,3 +55,17 @@ class MazeWrapper:
                 if self.is_walkable(x, y):
                     walkable_positions.append((x, y))
         return walkable_positions
+
+    def get_maze_center(self) -> tuple[int, int]:
+        """ Returns the center cell of the maze
+        for pac-man initial position, checks first if it is walkable
+        if not return the nearest walkable one"""
+        directions = [Direction.N, Direction.E, Direction.S, Direction.W]
+        center_x = self.width // 2
+        center_y = self.height // 2
+        if self.is_walkable(center_x, center_y):
+            return (center_x, center_y)
+        for direction in directions:
+            if self.can_move(center_x, center_y, direction):
+                break
+        return (center_x + direction.value[0], center_y + direction.value[1])

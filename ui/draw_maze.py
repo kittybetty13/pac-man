@@ -57,19 +57,17 @@ class GameUI:
             available_height / ROWS,
             available_width / COLS
         )*0.95
-        CELL_WIDTH =  CELL_HEIGHT
-        
-        #calculate maze dimension
-      
-        
+        CELL_WIDTH = CELL_HEIGHT
+
+        # calculate maze dimension
         MAZE_WIDTH = CELL_WIDTH * COLS
         MAZE_HEIGHT = CELL_HEIGHT * ROWS
 
-        #center maze measurement:
+        # center maze measurement:
         MAZE_X = SIDES_MARGIN + (available_width - MAZE_WIDTH) / 2
         MAZE_Y = TOP_MARGIN + (available_height - MAZE_HEIGHT) / 2
         
-        #draw maze in pixel:
+        # draw maze in pixel:
         for y in range(ROWS):
             for x in range(COLS):
                 
@@ -100,32 +98,32 @@ class GameUI:
         return (CELL_HEIGHT, CELL_WIDTH, MAZE_X, MAZE_Y)
 
     def handle_events(self, events: list) -> bool:
-            """Select direction based on event-key """
-            running = True
-            for event in events:
-                if event.type == pygame.QUIT:
-                    running = False
-                if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_UP:
-                        self.game.handle_player_direction(Direction.N)
-                        # print(Direction.N)
-                        print(self.game.level_manager.current_level.player.current_direction)
-                    if event.key == pygame.K_RIGHT:
-                        self.game.handle_player_direction(Direction.E)
-                        # print(Direction.E)
-                        print(self.game.level_manager.current_level.player.current_direction)
-                    if event.key == pygame.K_DOWN:
-                        self.game.handle_player_direction(Direction.S)
-                        # print(Direction.S)
-                        print(self.game.level_manager.current_level.player.current_direction)
-                    if event.key == pygame.K_LEFT:
-                        self.game.handle_player_direction(Direction.W)
-                        # print(Direction.W)
-                        print(self.game.level_manager.current_level.player.current_direction)
-            return running
+        """Select direction based on event-key """
+        running = True
+        for event in events:
+            if event.type == pygame.QUIT:
+                running = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_UP:
+                    self.game.handle_player_direction(Direction.N)
+                    # print(Direction.N)
+                    # print(self.game.level_manager.current_level.player.current_direction)
+                if event.key == pygame.K_RIGHT:
+                    # self.game.handle_player_direction(Direction.E)
+                    # print(Direction.E)
+                    print(self.game.level_manager.current_level.player.current_direction)
+                if event.key == pygame.K_DOWN:
+                    # self.game.handle_player_direction(Direction.S)
+                    # print(Direction.S)
+                    print(self.game.level_manager.current_level.player.current_direction)
+                if event.key == pygame.K_LEFT:
+                    # self.game.handle_player_direction(Direction.W)
+                    # print(Direction.W)
+                    print(self.game.level_manager.current_level.player.current_direction)
+        return running
 
     def draw_player(self, player, screen, cell_height, cell_width, maze_x, maze_y):
-        print(player.initial_direction)
+        # print(player.initial_direction)
 
         image_path = "/home/onaanaa/CC_projects/pac-man/imgs/pacman.png"
         image = pygame.image.load(image_path)
