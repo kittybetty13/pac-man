@@ -1,5 +1,5 @@
-from maze_wrapper import MazeWrapper
-from parser import Parser
+from engine.maze_wrapper import MazeWrapper
+from engine.parser import Parser
 import sys
 from pathlib import Path
 from engine.level import Level
