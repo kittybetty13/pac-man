@@ -15,6 +15,7 @@ class GameUI:
         pygame.init()
         self.game.start()
         maze = self.game.level_manager.current_level.maze
+        player = self.game.level_manager.current_level.player
         width, height = self.get_screen_dimension()
         screen = pygame.display.set_mode((width, height))
         pygame.display.set_caption("PACMAN")
@@ -23,7 +24,8 @@ class GameUI:
         while running:
             events = pygame.event.get()
             running = self.handle_events(events)
-            self.draw_maze(screen, maze, width, height)
+            cell_h, cell_w, m_start, m_end = self.draw_maze(screen, maze, width, height)
+            self.draw_player(player, screen, cell_h, cell_w, m_start, m_end)
             pygame.display.flip()
         pygame.quit()
         sys.exit()
@@ -34,7 +36,7 @@ class GameUI:
         maze: list[list[int]],
         WIDTH: int,
         HEIGHT: int
-    ) -> None:
+    ) -> tuple[int, int]:
         """Display maze on window"""
 
         BACKGROUND = (0, 0, 0)
@@ -95,7 +97,7 @@ class GameUI:
                 if cell & 8:
                     for py in range(pixel_y, pixel_y + int(CELL_HEIGHT)):
                         screen.set_at((pixel_x, py), WALL_COLOR)    
-               
+        return (CELL_HEIGHT, CELL_WIDTH, MAZE_X, MAZE_Y)
 
     def handle_events(self, events: list) -> bool:
             """Select direction based on event-key """
@@ -122,7 +124,44 @@ class GameUI:
                         print(self.game.level_manager.current_level.player.current_direction)
             return running
     
-            
+    
+    def draw_player(self, player, screen, cell_height, cell_width, maze_x, maze_y):
+        print(player.initial_direction)
+        
+        image_path = "/home/mabeihaq/Desktop/pac-mann/imgs/pacman.png"
+        image = pygame.image.load(image_path)
+        image_w, image_h = image.get_size()
+        new_img_w = int(cell_width * 1)
+        new_img_h = int(cell_height * 1)
+        
+        
+        new_img = pygame.Surface((new_img_w, new_img_h))
+
+        for py in range(new_img_h):
+            for px in range(new_img_w):
+                old_x = (px * image_w / new_img_w)
+                old_y = (py * image_h / new_img_h)
+                
+                color = image.get_at((old_x, old_y))
+                
+                new_img.set_at((px,py), color)
+        
+        pos_x, pos_y = player.position
+        pos_x_pixel = maze_x + pos_x * cell_width
+        pos_y_pixel = maze_y + pos_y * cell_height
+        
+        draw_x = int(pos_x_pixel + (cell_width - new_img_w) / 2)
+        draw_y = int(pos_y_pixel + (cell_height - new_img_h) / 2)
+        
+        screen.blit(new_img, (draw_x, draw_y))
+        
+        
+        
+        
+                
+        
+        
+
     def get_screen_dimension(self) -> tuple[int, int]:
         root = Tk()
         width = root.winfo_screenwidth()

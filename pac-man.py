@@ -1,6 +1,5 @@
-from maze_wrapper import MazeWrapper
-from draw_maze import GameUI
-from parser import Parser
+from ui.draw_maze import GameUI
+from engine.parser import Parser
 import sys
 from pathlib import Path
 from engine.level import Level
