@@ -7,16 +7,18 @@ class Level:
     """ Only manages level progression """
 
     def __init__(
-            self, number: int, width: int, height: int, seed: int = 0
-            ) -> None:
-        self.width = width
-        self.height = height
+            self, number: int, config: dict, seed: int = 0, ) -> None:
         self.number = number
+        self.width = config["level"][number]["width"]
+        self.height = config["level"][number]["height"]
+        self.pacgum = config["pacgum"]
+        
         self.maze_wrapper: MazeWrapper
         self.maze: list[list[int]] = []
         self.seed = seed
         self.level_timer = 0
         self.create_level()
+        self.pacgums_positions = self.place_pacgums()
 
     def create_level(self) -> None:
         """ Create the maze, player, four ghosts, pacgums and timer"""
@@ -49,7 +51,22 @@ class Level:
     def update(self, elapsed_time: float) -> None:
         """update level timer, frightened timer, player, ghosts,
         and collection/collision checks """
-        self.player.update(elapsed_time)
+        self.player.update(elapsed_time, MazeWrapper)
+
+    def place_pacgums(self) -> dict[str, list]:
+        """Place ordinary pacgums on eligible tiles and super pacgums
+            in the four designated corners."""
+        all_eligible_tiles = set(self.maze_wrapper.get_walkable_positions())
+        super_pacgums_tiles = {
+            (0, 0), (self.width - 1, 0),
+            (0, self.height - 1), (self.width - 1, self.height - 1)
+        }
+        pacgums_tiles = all_eligible_tiles.difference(super_pacgums_tiles)
+        pacgums_tiles = random.sample(pacgums_tiles, k=self.pacgum)
+        return {
+                    "super_pacgums_tiles": list(super_pacgums_tiles),
+                    "pacgums_tiles": pacgums_tiles
+                }
 
 
 class LevelManager:
@@ -66,11 +83,8 @@ class LevelManager:
     def start_first_level(self):
         """create the first level with the fixed initial seed  """
         seed = self.seeds[-1]
-        width = self.config["level"][self.current_level_number]["width"]
-        height = self.config["level"][self.current_level_number]["height"]
         self.current_level = Level(
-            number=self.current_level_number, width=width,
-            height=height, seed=seed)
+            self.current_level_number, self.config, seed)
         self.levels.append(self.current_level)
         self.level_count += 1
 
