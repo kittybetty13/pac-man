@@ -49,7 +49,7 @@ class Level:
     def update(self, elapsed_time: float) -> None:
         """update level timer, frightened timer, player, ghosts,
         and collection/collision checks """
-        self.player.update(elapsed_time)
+        self.player.update(elapsed_time, MazeWrapper)
 
 
 class LevelManager:

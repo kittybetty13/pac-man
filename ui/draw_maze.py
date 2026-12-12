@@ -3,7 +3,8 @@ import pygame
 from tkinter import Tk
 import sys
 from engine.game import Game
-
+import os
+import time
 
 class GameUI:
     """Manage the game graphical interface, using pygame"""
@@ -14,22 +15,63 @@ class GameUI:
         """Run game interface with opening window"""
         pygame.init()
         self.game.start()
+        self.player_pixel_x = None
+        self.player_pixel_y = None
+        self.target_pixel_x = None
+        self.target_pixel_y = None
+        self.cell_width = None
+        self.cell_height = None
+        self.maze_width = None
+        self.maze_height = None
+        self.maze_x = None
+        self.maze_y = None
+        self.is_moving = False
+        self.has_started = False
+        self.player_speed = 100
+        
         maze = self.game.level_manager.current_level.maze
         player = self.game.level_manager.current_level.player
         width, height = self.get_screen_dimension()
         screen = pygame.display.set_mode((width, height))
         pygame.display.set_caption("PACMAN")
+        
+        fps = 60
+        frame_time = 1.0 / fps
+        
+        last = time.perf_counter()
 
         running = True
         while running:
+            now = time.perf_counter()
+            dt = now - last
+            last = now
+            
             events = pygame.event.get()
-            running = self.handle_events(events)
-            cell_h, cell_w, m_start, m_end = self.draw_maze(screen, maze, width, height)
-            self.draw_player(player, screen, cell_h, cell_w, m_start, m_end)
+            running = self.handle_events(events, player)
+            self.game.level_manager.current_level.update(dt)
+            self.draw(screen, player, maze, width, height)
+            self.move_player(player, dt)
+            elapsed_time = time.perf_counter() - now
             pygame.display.flip()
+            if elapsed_time < frame_time:
+                time.sleep(frame_time - elapsed_time)
         pygame.quit()
         sys.exit()
     
+    def draw(self, screen, player, maze, WIDTH, HEIGHT):
+        self.draw_maze(screen, maze, WIDTH, HEIGHT)
+        
+        if self.player_pixel_x is None:
+            px, py = player.position
+            self.player_pixel_x = self.maze_x + px * self.cell_width
+            self.player_pixel_y = self.maze_y + py * self.cell_height
+            
+            self.target_pixel_x = self.player_pixel_x
+            self.target_pixel_y = self.player_pixel_y
+            
+            
+        self.draw_player(player, screen)
+
     def draw_maze(
         self,
         screen: pygame.Surface,
@@ -39,8 +81,8 @@ class GameUI:
     ) -> tuple[int, int]:
         """Display maze on window"""
 
-        BACKGROUND = (0, 0, 0)
-        WALL_COLOR = (0, 0, 255)
+        background = (0, 0, 0)
+        wall_color = (0, 0, 255)
         PATTERN_COLOR = (255, 192, 0)
         TOP_MARGIN = 80
         BOTTOM_MARGIN = 60
@@ -48,107 +90,176 @@ class GameUI:
         ROWS = len(maze)
         COLS = len(maze[0])
 
-        screen.fill(BACKGROUND)
+        screen.fill(background)
         available_width = WIDTH - SIDES_MARGIN * 2
         available_height = HEIGHT - TOP_MARGIN - BOTTOM_MARGIN
         
         # calculate cell dimension:
-        CELL_HEIGHT =  min(
+        self.cell_height =  min(
             available_height / ROWS,
             available_width / COLS
         )*0.95
-        CELL_WIDTH = CELL_HEIGHT
-
-        # calculate maze dimension
-        MAZE_WIDTH = CELL_WIDTH * COLS
-        MAZE_HEIGHT = CELL_HEIGHT * ROWS
-
-        # center maze measurement:
-        MAZE_X = SIDES_MARGIN + (available_width - MAZE_WIDTH) / 2
-        MAZE_Y = TOP_MARGIN + (available_height - MAZE_HEIGHT) / 2
+        self.cell_width =  self.cell_height
         
-        # draw maze in pixel:
+        #calculate maze dimension
+      
+        
+        self.maze_width = self.cell_width * COLS
+        self.maze_height = self.cell_height * ROWS
+
+        #center maze measurement:
+        self.maze_x = SIDES_MARGIN + (available_width - self.maze_width) / 2
+        self.maze_y = TOP_MARGIN + (available_height - self.maze_height) / 2
+        
         for y in range(ROWS):
             for x in range(COLS):
                 
                 cell = maze[y][x]
-                pixel_x = int(MAZE_X + x * CELL_WIDTH)
-                pixel_y = int(MAZE_Y + y * CELL_HEIGHT)
+                pixel_x = int(self.maze_x + x * self.cell_width)
+                pixel_y = int(self.maze_y + y * self.cell_height)
                 
-                right = pixel_x + int(CELL_WIDTH)
-                bottom = pixel_y + int(CELL_HEIGHT)
+                right = pixel_x + int(self.cell_width)
+                bottom = pixel_y + int(self.cell_height)
             
                 if cell == 15:
-                    for px in range(pixel_x, pixel_x + int(CELL_WIDTH)):
-                        for py in range(pixel_y, pixel_y + int(CELL_HEIGHT)):
+                    for px in range(pixel_x, pixel_x + int(self.cell_width)):
+                        for py in range(pixel_y, pixel_y + int(self.cell_height)):
                             screen.set_at((px, py), PATTERN_COLOR)
                             
                 if cell & 1:
-                    for px in range(pixel_x, pixel_x + int(CELL_WIDTH) + 1):
-                        screen.set_at((px, pixel_y), WALL_COLOR)
+                    for px in range(pixel_x, pixel_x + int(self.cell_width) + 1):
+                        screen.set_at((px, pixel_y), wall_color)
                 if cell & 2:
-                    for py in range(pixel_y, pixel_y + int(CELL_HEIGHT) + 1):
-                        screen.set_at((right, py), WALL_COLOR)
+                    for py in range(pixel_y, pixel_y + int(self.cell_height) + 1):
+                        screen.set_at((right, py), wall_color)
                 if cell & 4:
-                    for px in range(pixel_x, pixel_x + int(CELL_WIDTH) + 1):
-                        screen.set_at((px, bottom), WALL_COLOR)
+                    for px in range(pixel_x, pixel_x + int(self.cell_width) + 1):
+                        screen.set_at((px, bottom), wall_color)
                 if cell & 8:
-                    for py in range(pixel_y, pixel_y + int(CELL_HEIGHT) + 1):
-                        screen.set_at((pixel_x, py), WALL_COLOR)    
-        return (CELL_HEIGHT, CELL_WIDTH, MAZE_X, MAZE_Y)
+                    for py in range(pixel_y, pixel_y + int(self.cell_height) + 1):
+                        screen.set_at((pixel_x, py), wall_color)
 
-    def handle_events(self, events: list) -> bool:
-        """Select direction based on event-key """
-        running = True
-        for event in events:
-            if event.type == pygame.QUIT:
-                running = False
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_UP:
-                    self.game.handle_player_direction(Direction.N)
-                    # print(Direction.N)
-                    # print(self.game.level_manager.current_level.player.current_direction)
-                if event.key == pygame.K_RIGHT:
-                    # self.game.handle_player_direction(Direction.E)
-                    # print(Direction.E)
-                    print(self.game.level_manager.current_level.player.current_direction)
-                if event.key == pygame.K_DOWN:
-                    # self.game.handle_player_direction(Direction.S)
-                    # print(Direction.S)
-                    print(self.game.level_manager.current_level.player.current_direction)
-                if event.key == pygame.K_LEFT:
-                    # self.game.handle_player_direction(Direction.W)
-                    # print(Direction.W)
-                    print(self.game.level_manager.current_level.player.current_direction)
-        return running
 
-    def draw_player(self, player, screen, cell_height, cell_width, maze_x, maze_y):
-        # print(player.initial_direction)
+    def draw_player(self, player, screen):
+        imgs_path = "imgs/"
+        new_img_w = int(self.cell_width)
+        new_img_h = int(self.cell_height)
 
-        image_path = "/home/onaanaa/CC_projects/pac-man/imgs/pacman.png"
-        image = pygame.image.load(image_path)
-        image_w, image_h = image.get_size()
-        new_img_w = int(cell_width * 1)
-        new_img_h = int(cell_height * 1)
+        # if there's imgs folder
+        if os.path.isdir(imgs_path):
+            pacman_img = ""
+            if player.current_direction == Direction.N:
+                pacman_img = "imgs/pacman_up.png"
+            elif player.current_direction == Direction.E:
+                pacman_img = "imgs/pacman_right.png"
+            elif player.current_direction == Direction.S:
+                pacman_img = "imgs/pacman_down.png"
+            elif player.current_direction == Direction.W:
+                pacman_img = "imgs/pacman_left.png"
 
-        new_img = pygame.Surface((new_img_w, new_img_h), pygame.SRCALPHA)
+            image = pygame.image.load(pacman_img)
+            image_w, image_h = image.get_size()
+            #must check the second argument
+            new_img = pygame.Surface((new_img_w, new_img_h), pygame.SRCALPHA)
 
-        for py in range(new_img_h):
-            for px in range(new_img_w):
-                old_x = int(px * image_w / new_img_w)
-                old_y = int(py * image_h / new_img_h)
+            for py in range(new_img_h):
+                for px in range(new_img_w):
+                    old_x = int(px * image_w / new_img_w)
+                    old_y = int(py * image_h / new_img_h)
 
-                color = image.get_at((old_x, old_y))
+                    color = image.get_at((old_x, old_y))
 
-                new_img.set_at((px, py), color)
+                    new_img.set_at((px, py), color)
 
-        pos_x, pos_y = player.position
-        pos_x_pixel = maze_x + pos_x * cell_width
-        pos_y_pixel = maze_y + pos_y * cell_height
 
-        draw_x = int(pos_x_pixel + (cell_width - new_img_w) / 2)
-        draw_y = int(pos_y_pixel + (cell_height - new_img_h) / 2)
-        screen.blit(new_img, (draw_x, draw_y))
+            draw_x = int(self.player_pixel_x + (self.cell_width - new_img_w) / 2)
+            draw_y = int(self.player_pixel_y + (self.cell_height - new_img_h) / 2)
+            screen.blit(new_img, (draw_x, draw_y))
+        else:
+            new_img_w *= 0.7
+            new_img_h *= 0.7
+            
+            draw_x = int(self.player_pixel_x + (self.cell_width - new_img_w) / 2)
+            draw_y = int(self.player_pixel_y + (self.cell_height - new_img_h) / 2)
+            for py in range(draw_y, draw_y + new_img_h+1):
+                for px in range(draw_x, draw_x + new_img_w+1):
+                    screen.set_at((px, py), (255, 192, 0))
+            
+    def move_player(self, player, dt):
+        if self.is_moving is False:
+            return
+        
+        distance = self.player_speed * dt
+
+        while distance > 0:
+            dx = self.target_pixel_x - self.player_pixel_x
+            dy = self.target_pixel_y - self.player_pixel_y
+            
+            remain_pixels = abs(dx) + abs(dy) 
+            
+            if remain_pixels <= 0:
+
+                old_position = player.position
+                requested_direction = player.requested_direction
+                self.player_pixel_x = self.target_pixel_x
+                self.player_pixel_y = self.target_pixel_y
+                
+                if player.requested_direction is not None:
+                    self.game.handle_player_direction(requested_direction)
+
+                if old_position == player.position and self.has_started:
+                    self.game.handle_player_direction(player.current_direction)
+                
+                if old_position == player.position:
+                    self.is_moving = False
+                    return
+                self.has_started = True
+                x, y = player.position
+                
+                self.target_pixel_x = self.maze_x + x * self.cell_width
+                self.target_pixel_y = self.maze_y + y * self.cell_height
+                player.requested_direction = requested_direction
+                continue
+            
+            pixels_can_move = min(distance, remain_pixels)
+            
+            if dx != 0:
+                if dx > 0:
+                    self.player_pixel_x += pixels_can_move
+                else:
+                   self.player_pixel_x -= pixels_can_move
+                   
+            elif dy != 0:
+                if dy > 0:
+                    self.player_pixel_y += pixels_can_move
+                else:
+                    self.player_pixel_y -= pixels_can_move
+            distance -= pixels_can_move
+            
+    def handle_events(self, events: list, player) -> bool:
+            """Select direction based on event-key """
+            running = True
+            for event in events:
+                if event.type == pygame.QUIT:
+                    running = False
+                direction = None
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_UP:
+                        direction = Direction.N
+                        # self.game.handle_player_direction(Direction.N)
+                    if event.key == pygame.K_RIGHT:
+                        direction = Direction.E
+                        # self.game.handle_player_direction(Direction.E)
+                    if event.key == pygame.K_DOWN:
+                        direction = Direction.S
+                        # self.game.handle_player_direction(Direction.S)
+                    if event.key == pygame.K_LEFT:
+                        direction = Direction.W
+                        # self.game.handle_player_direction(Direction.W)
+                    if direction is not None:
+                        player.requested_direction = direction
+                        self.is_moving = True
+            return running
 
     def get_screen_dimension(self) -> tuple[int, int]:
         root = Tk()
