@@ -1,5 +1,5 @@
-from ui.draw_engine.maze import GameUI
-from engine.engine.parser import Parser
+from ui.draw_maze import GameUI
+from engine.parser import Parser
 import sys
 from pathlib import Path
 from engine.level import Level
@@ -23,7 +23,9 @@ def main() -> None:
         config = p.load_config(config_file)
         game = Game(config)
         game_ui = GameUI(game)
-        game_ui.run_game()
+        # game_ui.run_game()
+        game.start()
+        print(game.level_manager.current_level.place_pacgums())
     except KeyboardInterrupt:
         sys.exit()
     
