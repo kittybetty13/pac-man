@@ -14,7 +14,6 @@ class Game:
         self.score = 0
         self.lives = config["lives"]
         self.level_manager = LevelManager(config)
-        
 
     def start(self) -> None:
         """begin a new game session, initialize score/lives, and start the first level """

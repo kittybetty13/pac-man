@@ -44,7 +44,7 @@ class GameConfig(BaseModel):
     seed: int = Field(default=42, gt=0)
     level_max_time: int = Field(default=90, gt=0)
     lives: int = Field(default=3, gt=0, le=3)
-    pacgum: int = Field(default=42, gt=10, le=50)
+    pacgum: int = Field(default=42)
     level: list[LevelConfig] = Field(min_length=10)
 
     @field_validator('highscore_filename')
