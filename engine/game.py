@@ -25,10 +25,7 @@ class Game:
 
     def handle_player_direction(self, direction: Direction) -> None:
         """ Forward a direction command to the current player """
-        self.level_manager.current_level.handle_player_direction(direction)
+        self.score += self.level_manager.current_level.handle_player_direction(
+            direction)
         # print(self.level_manager.current_level.number)
 
-    def update(self, elapsed_time: float) -> None:
-        """update the active level and react to completion,
-           timeout, or game-ending events """
-        self.level.update(elapsed_time)
