@@ -23,9 +23,8 @@ def main() -> None:
         config = p.load_config(config_file)
         game = Game(config)
         game_ui = GameUI(game)
-        # game_ui.run_game()
+        game_ui.run_game()
         game.start()
-        print(game.level_manager.current_level.place_pacgums())
     except KeyboardInterrupt:
         sys.exit()
     

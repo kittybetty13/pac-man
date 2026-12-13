@@ -29,8 +29,11 @@ class GameUI:
         self.is_moving = False
         self.has_started = False
         self.player_speed = 200
-        
+        self.pacgums = self.game.level_manager.current_level.pacgums_positions
+        self.super_pacgums = self.pacgums.get("super_pacgums_tiles")
+        self.normal_pacgums = self.pacgums.get("pacgums_tiles")
         maze = self.game.level_manager.current_level.maze
+        
         player = self.game.level_manager.current_level.player
         width, height = self.get_screen_dimension()
         screen = pygame.display.set_mode((width, height))
@@ -40,24 +43,23 @@ class GameUI:
         frame_time = 1.0 / fps
         
         last = time.perf_counter()
-        draw_menu = DrawMenu(screen).draw_menu()
+        draw_menu = DrawMenu(screen, width, height).draw_menu()
         running = True
-        # while running:
-        #     now = time.perf_counter()
-        #     dt = now - last
-        #     last = now
+        while running:
+            now = time.perf_counter()
+            dt = now - last
+            last = now
             
-        #     events = pygame.event.get()
-        #     running = self.handle_events(events, player)
-        #     # self.game.level_manager.current_level.update(dt)
-        #     self.draw(screen, player, maze, width, height)
-        #     self.move_player(player, dt)
-        #     elapsed_time = time.perf_counter() - now
-        #     pygame.display.flip()
-        #     if elapsed_time < frame_time:
-        #         time.sleep(frame_time - elapsed_time)
-        # pygame.quit()
-        # sys.exit()
+            events = pygame.event.get()
+            running = self.handle_events(events, player)
+            self.draw(screen, player, maze, width, height)
+            self.move_player(player, dt)
+            elapsed_time = time.perf_counter() - now
+            pygame.display.flip()
+            if elapsed_time < frame_time:
+                time.sleep(frame_time - elapsed_time)
+        pygame.quit()
+        sys.exit()
     
     def draw(self, screen, player, maze, WIDTH, HEIGHT):
         self.draw_maze(screen, maze, WIDTH, HEIGHT)
@@ -70,7 +72,7 @@ class GameUI:
             self.target_pixel_x = self.player_pixel_x
             self.target_pixel_y = self.player_pixel_y
             
-            
+        self.draw_pacgums(screen)
         self.draw_player(player, screen)
 
     def draw_maze(
@@ -185,18 +187,24 @@ class GameUI:
             for py in range(draw_y, draw_y + new_img_h+1):
                 for px in range(draw_x, draw_x + new_img_w+1):
                     screen.set_at((px, py), (255, 192, 0))
-        
-    # def draw_menu(self, screen):
-    #     running = True
-    #     while running:
-    #         for event in pygame.event.get():
-    #             if event.type == pygame.QUIT:
-    #                 running = False
-    #         pacman_title = "imgs/pacman_title.png"
-    #         screen.fill((0, 0, 0))
-    #         pacmnan_tile_img = pygame.image.load(pacman_title)
-    #         screen.blit(pacmnan_tile_img)
 
+    def draw_pacgums(self, screen: pygame.Surface):
+        pacgums_tiles = self.normal_pacgums
+        pacgums_color = (255, 165, 0)
+
+        for pos in pacgums_tiles:
+            pixel_x, pixel_y = self.grid_to_screen(pos)
+            pacgum_width = int(self.cell_width * 0.1)
+            pacgum_height = int(self.cell_height * 0.1)
+            pixel_x += int((self.cell_width - pacgum_width) / 2)
+            pixel_y += int((self.cell_height - pacgum_height) / 2)
+            
+            for py in range(pixel_y, pixel_y + pacgum_height+1):
+                for px in range(pixel_x, pixel_x + pacgum_width + 1):
+                    screen.set_at((px, py), pacgums_color)
+            
+            
+                    
     def move_player(self, player, dt):
         if self.is_moving is False:
             return
@@ -278,3 +286,11 @@ class GameUI:
         width = root.winfo_screenwidth()
         height = root.winfo_screenheight()
         return (width, height)
+    
+
+    def grid_to_screen(self, position):
+        x, y = position
+        pixel_x = int(self.maze_x + x * self.cell_width)
+        pixel_y = int(self.maze_y + y * self.cell_height)
+        return (pixel_x, pixel_y)
+        
