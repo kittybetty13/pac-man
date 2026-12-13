@@ -24,8 +24,7 @@ def main() -> None:
         game = Game(config)
         game_ui = GameUI(game)
         game_ui.run_game()
-        # game.start()
-        # print(game.level_manager.current_level.place_pacgums())
+        game.start()
     except KeyboardInterrupt:
         sys.exit()
     
