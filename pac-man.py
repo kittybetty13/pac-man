@@ -19,6 +19,7 @@ def main() -> None:
         config_path = Path(config_file)
         p = Parser(config_path)
         config = p.load_config(config_file)
+        
         game = Game(config)
         game_ui = GameUI(game)
         game_ui.run_game()

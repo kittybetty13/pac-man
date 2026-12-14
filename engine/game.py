@@ -29,5 +29,5 @@ class Game:
             self.score += self.level_manager.\
                     current_level.handle_player_direction(
                         direction)
-        print(self.score)
+        # print(self.score)
         # print(self.level_manager.current_level.number)
