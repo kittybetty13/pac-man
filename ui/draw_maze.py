@@ -7,7 +7,9 @@ import pygame
 
 from engine.game import Game
 from engine.maze_wrapper import Direction
-# from ui.draw_menu import DrawMenu
+from ui.draw_menu import DrawMenu
+from ui.draw_hud import DrawHud
+from engine.ghost import Ghost
 
 
 class GameUI:
@@ -32,7 +34,7 @@ class GameUI:
         self.maze_y = None
         self.is_moving = False
         self.has_started = False
-        self.player_speed = 200
+        self.player_speed = 250
         self.pacgums = self.game.level_manager.current_level.pacgums_positions
         self.super_pacgums = self.pacgums.get("super_pacgums_tiles")
         self.normal_pacgums = self.pacgums.get("pacgums_tiles")
@@ -42,12 +44,13 @@ class GameUI:
         width, height = self.get_screen_dimension()
         screen = pygame.display.set_mode((width, height))
         pygame.display.set_caption("PACMAN")
+        self.hud = DrawHud(screen, width, height, self.game)
 
         fps = 60
         frame_time = 1.0 / fps
 
         last = time.perf_counter()
-        # draw_menu = DrawMenu(screen, width, height).draw_menu()
+        DrawMenu(screen, width, height, self.game).draw_menu()
         running = True
         while running:
             now = time.perf_counter()
@@ -56,10 +59,13 @@ class GameUI:
 
             events = pygame.event.get()
             running = self.handle_events(events, player)
+            self.hud.draw_hud()
+            pygame.display.flip()
+
             self.draw(screen, player, maze, width, height)
             self.move_player(player, dt)
+            self.game.level_manager.current_level.collect_pagums()
             elapsed_time = time.perf_counter() - now
-            pygame.display.flip()
             if elapsed_time < frame_time:
                 time.sleep(frame_time - elapsed_time)
         pygame.quit()
@@ -77,6 +83,7 @@ class GameUI:
             self.target_pixel_y = self.player_pixel_y
 
         self.draw_pacgums(screen)
+        self.draw_super_pacgums(screen)
         self.draw_player(player, screen)
 
     def draw_maze(
@@ -91,7 +98,7 @@ class GameUI:
         background = (0, 0, 0)
         wall_color = (0, 0, 255)
         PATTERN_COLOR = (255, 192, 0)
-        TOP_MARGIN = 80
+        TOP_MARGIN = 150
         BOTTOM_MARGIN = 60
         SIDES_MARGIN = 20
         ROWS = len(maze)
@@ -101,19 +108,15 @@ class GameUI:
         available_width = WIDTH - SIDES_MARGIN * 2
         available_height = HEIGHT - TOP_MARGIN - BOTTOM_MARGIN
 
-        # calculate cell dimension:
         self.cell_height = min(
             available_height / ROWS,
             available_width / COLS
         )*0.95
         self.cell_width = self.cell_height
 
-        # calculate maze dimension
-
         self.maze_width = self.cell_width * COLS
         self.maze_height = self.cell_height * ROWS
 
-        # center maze measurement:
         self.maze_x = SIDES_MARGIN + (available_width - self.maze_width) / 2
         self.maze_y = TOP_MARGIN + (available_height - self.maze_height) / 2
 
@@ -213,6 +216,24 @@ class GameUI:
                 for px in range(pixel_x, pixel_x + pacgum_width + 1):
                     screen.set_at((px, py), pacgums_color)
 
+    def draw_super_pacgums(self, screen):
+        self.super_pacgums = self.super_pacgums
+        pacgums_color = (255, 165, 0)
+
+        for pos in self.super_pacgums:
+            pixel_x, pixel_y = self.grid_to_screen(pos)
+            pacgum_width = int(self.cell_width * 0.4)
+            pacgum_height = int(self.cell_height * 0.4)
+            pixel_x += int((self.cell_width - pacgum_width) / 2)
+            pixel_y += int((self.cell_height - pacgum_height) / 2)
+
+            for py in range(pixel_y, pixel_y + pacgum_height+1):
+                for px in range(pixel_x, pixel_x + pacgum_width + 1):
+                    screen.set_at((px, py), pacgums_color)
+
+    def draw_ghosts(self):
+        pass
+
     def move_player(self, player, dt):
         if self.is_moving is False:
             return
@@ -274,16 +295,12 @@ class GameUI:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_UP:
                     direction = Direction.N
-                    # self.game.handle_player_direction(Direction.N)
                 if event.key == pygame.K_RIGHT:
                     direction = Direction.E
-                    # self.game.handle_player_direction(Direction.E)
                 if event.key == pygame.K_DOWN:
                     direction = Direction.S
-                    # self.game.handle_player_direction(Direction.S)
                 if event.key == pygame.K_LEFT:
                     direction = Direction.W
-                    # self.game.handle_player_direction(Direction.W)
                 if direction is not None:
                     player.requested_direction = direction
                     self.is_moving = True

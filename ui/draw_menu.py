@@ -1,10 +1,10 @@
 import pygame
-
+from engine.game import Game
 from ui.characters import Characters
 
 
 class DrawMenu:
-    def __init__(self, screen, screen_width, screen_height):
+    def __init__(self, screen, screen_width, screen_height, game: Game):
         self.screen: pygame.Surface = screen
         self.offset = 0
         self.characters = Characters().characters
@@ -12,8 +12,11 @@ class DrawMenu:
         self.screen_height = screen_height
         self.start_x = 0
         self.start_y = 0
-        self.top_margin = 100
+        self.top_margin = 90
         self.margin_number = 150
+        self.points_per_pacgum = game.config.get("points_per_pacgum")
+        self.points_per_super_pacgum = game.config.get(
+            "points_per_super_pacgum")
 
     def draw_menu(self):
         running = True
@@ -25,6 +28,7 @@ class DrawMenu:
             self.draw_pacman_title()
             self.draw_play_title()
             self.draw_instructions()
+            self.draw_exit_title()
             pygame.display.flip()
 
     def draw_text(self, text, color, scale, top_margin):
@@ -68,15 +72,46 @@ class DrawMenu:
     def draw_play_title(self):
         color = (255, 255, 255)
         text_play = "PLAY"
-        scale = 9
+        scale = 6
         top_margin = self.top_margin + 150
         self.draw_text(text_play, color, scale, top_margin)
         return top_margin
 
     def draw_instructions(self):
         color = (255, 255, 255)
-        text_instructions = "INSTRUCTIONS"
-        scale = 9
-        top_margin = self.top_margin + (self.margin_number * 2)
+        text_instructions = "INSTRUCTIONS:"
+        scale = 6
+        top_margin = self.top_margin + (self.margin_number * 2 - 30)
         self.draw_text(text_instructions, color, scale, top_margin)
+        text1 = "Press arrow keys: Move Pac-Man".upper()
+        scale = 3
+        color = (255, 192, 0)
+        top_margin = self.top_margin + (self.margin_number * 2 + 70)
+        self.draw_text(text1, color, scale, top_margin)
+        text2 = "Collect all dots to complete the level".upper()
+        top_margin = self.top_margin + (self.margin_number * 2 + 150)
+        self.draw_text(text2, color, scale, top_margin)
+        text3 = "Avoid ghosts".upper()
+        top_margin = self.top_margin + (self.margin_number * 2 + 230)
+        self.draw_text(text3, color, scale, top_margin)
+        text4 = f"Got {self.points_per_pacgum} points per pacgum".upper()
+        top_margin = self.top_margin + (self.margin_number * 2 + 310)
+        self.draw_text(text4, color, scale, top_margin)
+        text5 = (
+            f"Got {self.points_per_super_pacgum}"
+            f"points per super-pacgum".upper()
+        )
+        top_margin = self.top_margin + (self.margin_number * 2 + 390)
+        self.draw_text(text5, color, scale, top_margin)
         return top_margin
+
+    def draw_exit_title(self):
+        color = (255, 255, 255)
+        text_play = "EXIT"
+        scale = 6
+        top_margin = self.top_margin + 790
+        self.draw_text(text_play, color, scale, top_margin)
+        return top_margin
+    
+    def handle_events(self):
+        pass
