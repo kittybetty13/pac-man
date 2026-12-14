@@ -1,10 +1,9 @@
-from engine.level import Level, LevelManager
+from engine.level import LevelManager
 from engine.maze_wrapper import Direction
-import time
 
 
 class Game:
-    """ Owns the whole session state 
+    """ Owns the whole session state
     and applies consequences from level events"""
 
     def __init__(
@@ -16,7 +15,8 @@ class Game:
         self.level_manager = LevelManager(config)
 
     def start(self) -> None:
-        """begin a new game session, initialize score/lives, and start the first level """
+        """begin a new game session, initialize score/lives,
+            and start the first level """
         self.score = 0
         self.lives = self.config["lives"]
         self.level_manager.start_first_level()
@@ -25,7 +25,9 @@ class Game:
 
     def handle_player_direction(self, direction: Direction) -> None:
         """ Forward a direction command to the current player """
-        self.score += self.level_manager.current_level.handle_player_direction(
-            direction)
+        if self.level_manager.current_level is not None:
+            self.score += self.level_manager.\
+                    current_level.handle_player_direction(
+                        direction)
+        print(self.score)
         # print(self.level_manager.current_level.number)
-

@@ -1,4 +1,4 @@
-from .maze_wrapper import Direction, MazeWrapper
+from engine.maze_wrapper import Direction, MazeWrapper
 
 
 class Player:
@@ -20,7 +20,7 @@ class Player:
     def reset_player(self) -> None:
         """ place Pac-Man at the starting tile after losing a life """
         self.position = self.initial_position
-        self.time_counter: float = 0
+        self.time_counter = 0
         self.current_direction = self.initial_direction
 
     def get_position(self) -> tuple[int, int]:
@@ -29,7 +29,7 @@ class Player:
 
     def try_move(
             self, direction: Direction, maze_wrapper: MazeWrapper
-            ) -> None:
+            ) -> bool:
         """ Attempt a legal move; stop at a wall """
         current_x = self.position[0]
         current_y = self.position[1]
@@ -41,9 +41,5 @@ class Player:
                 + self.requested_direction.value[1]
             )
             self.current_direction = self.requested_direction
-
-    def update(self, elapsed_time: float, maze_wrapper: MazeWrapper) -> None:
-        """advance movement when the movement interval is reached """
-        self.time_counter += elapsed_time
-        if self.time_counter > self.time_interval:
-            self.time_counter = 0
+            return True
+        return False

@@ -1,10 +1,11 @@
 
 import json
-from pydantic import (
-    BaseModel, Field, field_validator, ValidationInfo, ValidationError
-)
 from pathlib import Path
 
+from pydantic import (
+    BaseModel, Field, ValidationError,
+    ValidationInfo, field_validator
+    )
 
 DEFAULT_MAZE_SIZE = 20
 

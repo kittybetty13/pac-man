@@ -1,6 +1,7 @@
-from .maze_wrapper import MazeWrapper, Direction
 import random
-from .player import Player
+
+from engine.maze_wrapper import Direction, MazeWrapper
+from engine.player import Player
 
 
 class Level:
@@ -12,7 +13,8 @@ class Level:
         self.width = config["level"][number]["width"]
         self.height = config["level"][number]["height"]
         self.pacgum = config["pacgum"]
-        
+        self.pacgums_points: int = config["points_per_pacgum"]
+        self.super_pacgums_points: int = config["points_per_super_pacgum"]
         self.maze_wrapper: MazeWrapper
         self.maze: list[list[int]] = []
         self.seed = seed
@@ -42,16 +44,17 @@ class Level:
                 break
         return (center_x + direction.value[0], center_y + direction.value[1])
 
-    def handle_player_direction(self, direction: Direction) -> None:
-        """ Forward player input to Player"""
+    def handle_player_direction(self, direction: Direction) -> int:
+        """ Forward player input to Player,
+            Collect pacgums and return collected points
+        """
         self.player.requested_direction = direction
+        current_player_position = self.player.position
         self.player.try_move(
             self.player.requested_direction, self.maze_wrapper)
-
-    def update(self, elapsed_time: float) -> None:
-        """update level timer, frightened timer, player, ghosts,
-        and collection/collision checks """
-        self.player.update(elapsed_time, MazeWrapper)
+        if self.player.position != current_player_position:
+            return self.collect_pagums()
+        return 0
 
     def place_pacgums(self) -> dict[str, list]:
         """Place ordinary pacgums on eligible tiles and super pacgums
@@ -61,12 +64,34 @@ class Level:
             (0, 0), (self.width - 1, 0),
             (0, self.height - 1), (self.width - 1, self.height - 1)
         }
-        pacgums_tiles = all_eligible_tiles.difference(super_pacgums_tiles)
-        pacgums_tiles = random.sample(pacgums_tiles, k=self.pacgum)
+        pacgums_tiles: set = all_eligible_tiles.difference(
+            super_pacgums_tiles, {self.player.position})
+
+        if self.pacgum >= len(pacgums_tiles):
+            return {
+                                "super_pacgums_tiles": list(
+                                    super_pacgums_tiles),
+                                "pacgums_tiles": list(pacgums_tiles)
+                            }
+        pacgums_tiles_list: list = random.sample(pacgums_tiles, k=self.pacgum)
         return {
                     "super_pacgums_tiles": list(super_pacgums_tiles),
-                    "pacgums_tiles": pacgums_tiles
+                    "pacgums_tiles": pacgums_tiles_list
                 }
+
+    def collect_pagums(self) -> int:
+        """ Removes a collected super/pacgums and return its points"""
+
+        if self.player.position in self.pacgums_positions[
+                "super_pacgums_tiles"]:
+            self.pacgums_positions["super_pacgums_tiles"].remove(
+                self.player.position)
+            return self.super_pacgums_points
+        if self.player.position in self.pacgums_positions["pacgums_tiles"]:
+            self.pacgums_positions["pacgums_tiles"].remove(
+                self.player.position)
+            return self.pacgums_points
+        return 0
 
 
 class LevelManager:
@@ -75,12 +100,13 @@ class LevelManager:
     def __init__(self, config: dict):
         self.config = config
         self.seeds: list[int] = [config["seed"]]
+        self.levels_length: int = len(config["level"])
         self.current_level_number: int = 0
         self.current_level: Level | None = None
         self.level_count = 0
         self.levels: list[Level] = []
 
-    def start_first_level(self):
+    def start_first_level(self) -> None:
         """create the first level with the fixed initial seed  """
         seed = self.seeds[-1]
         self.current_level = Level(
@@ -88,26 +114,19 @@ class LevelManager:
         self.levels.append(self.current_level)
         self.level_count += 1
 
-    def load_next_level(self):
+    def load_next_level(self) -> None:
         """create the next level using that level's
             configuration and the required seed rule """
         self.current_level_number += 1
-        # seed = self.seeds[-1]
-        # self.seeds.append(random.seed())
-        width = self.config["level"][self.current_level_number]["width"]
-        height = self.config["level"][self.current_level_number]["height"]
         self.current_level = Level(
-            number=self.current_level_number, width=width,
-            height=height)
+            number=self.current_level_number, config=self.config)
         self.levels.append(self.current_level)
         self.level_count += 1
 
-    def get_current_level(self) -> Level:
+    def get_current_level(self) -> Level | None:
         """ Return the current level"""
         return self.current_level
 
     def has_more_levels(self) -> bool:
         """ Reports whether another level remains"""
-        if len(self.levels < 10):
-            return True
-        return False
+        return len(self.levels) < self.levels_length

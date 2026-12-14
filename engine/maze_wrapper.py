@@ -1,5 +1,6 @@
-from mazegenerator import MazeGenerator
 from enum import Enum
+
+from mazegenerator import MazeGenerator
 
 
 class Direction(Enum):
