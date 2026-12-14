@@ -77,6 +77,7 @@ class GameUI:
             self.target_pixel_y = self.player_pixel_y
 
         self.draw_pacgums(screen)
+        self.draw_super_pacgums(screen)
         self.draw_player(player, screen)
 
     def draw_maze(
@@ -212,7 +213,22 @@ class GameUI:
             for py in range(pixel_y, pixel_y + pacgum_height+1):
                 for px in range(pixel_x, pixel_x + pacgum_width + 1):
                     screen.set_at((px, py), pacgums_color)
+        
+    def draw_super_pacgums(self, screen):
+        self.super_pacgums = self.super_pacgums
+        pacgums_color = (255, 165, 0)
 
+        for pos in self.super_pacgums:
+            pixel_x, pixel_y = self.grid_to_screen(pos)
+            pacgum_width = int(self.cell_width * 0.4)
+            pacgum_height = int(self.cell_height * 0.4)
+            pixel_x += int((self.cell_width - pacgum_width) / 2)
+            pixel_y += int((self.cell_height - pacgum_height) / 2)
+            
+            for py in range(pixel_y, pixel_y + pacgum_height+1):
+                for px in range(pixel_x, pixel_x + pacgum_width + 1):
+                            screen.set_at((px, py), pacgums_color)          
+                    
     def move_player(self, player, dt):
         if self.is_moving is False:
             return
