@@ -1,6 +1,5 @@
 import sys
 from pathlib import Path
-
 from engine.game import Game
 from engine.parser import Parser
 from ui.draw_maze import GameUI
@@ -21,8 +20,8 @@ def main() -> None:
         config = p.load_config(config_file)
         game = Game(config)
         game_ui = GameUI(game)
-        game_ui.run_game()
         game.start()
+        game_ui.run_game()
     except KeyboardInterrupt:
         sys.exit()
 

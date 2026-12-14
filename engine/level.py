@@ -2,6 +2,7 @@ import random
 
 from engine.maze_wrapper import Direction, MazeWrapper
 from engine.player import Player
+from engine.ghost import Ghost
 
 
 class Level:
@@ -29,6 +30,17 @@ class Level:
             width=self.width, height=self.height, seed=self.seed)
         self.maze = self.maze_wrapper.get_maze()
         self.player: Player = Player(self.get_maze_center())
+        ghosts = {
+            "blinky": (self.maze_wrapper.width - 1, 0),
+            "pinky": (0, 0),
+            "inky": (
+                self.maze_wrapper.width - 1, self.maze_wrapper.height - 1),
+            "clyde": (0, self.maze_wrapper.height - 1)
+        }
+        self.ghosts: dict[str, Ghost] = {ghost: Ghost(
+            ghost_type=ghost, corner=corner,
+            maze_wrapper=self.maze_wrapper)
+            for ghost, corner in ghosts.items()}
 
     def get_maze_center(self) -> tuple[int, int]:
         """ Returns the center cell of the maze
@@ -69,15 +81,15 @@ class Level:
 
         if self.pacgum >= len(pacgums_tiles):
             return {
-                                "super_pacgums_tiles": list(
-                                    super_pacgums_tiles),
-                                "pacgums_tiles": list(pacgums_tiles)
-                            }
+                "super_pacgums_tiles": list(
+                    super_pacgums_tiles),
+                "pacgums_tiles": list(pacgums_tiles)
+            }
         pacgums_tiles_list: list = random.sample(pacgums_tiles, k=self.pacgum)
         return {
-                    "super_pacgums_tiles": list(super_pacgums_tiles),
-                    "pacgums_tiles": pacgums_tiles_list
-                }
+            "super_pacgums_tiles": list(super_pacgums_tiles),
+            "pacgums_tiles": pacgums_tiles_list
+        }
 
     def collect_pagums(self) -> int:
         """ Removes a collected super/pacgums and return its points"""
@@ -92,6 +104,12 @@ class Level:
                 self.player.position)
             return self.pacgums_points
         return 0
+
+    def update(self) -> None:
+        """ Update level state"""
+        blinky_position = self.ghosts["blinky"].position
+        for ghost in self.ghosts.values():
+            ghost.update(self.player, blinky_position)
 
 
 class LevelManager:

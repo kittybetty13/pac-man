@@ -1,5 +1,6 @@
 from engine.maze_wrapper import Direction, MazeWrapper
 from engine.player import Player
+import math
 
 
 class Ghost:
@@ -8,32 +9,77 @@ class Ghost:
 
     def __init__(
             self, ghost_type: str,
-            corner: tuple[int, int], direction: Direction,
-            mode: str, respawn_timer: float, maze_wrapper: MazeWrapper
+            corner: tuple[int, int],
+            maze_wrapper: MazeWrapper, mode: str = "normal"
     ) -> None:
         """ Constructor """
         self.ghost_type = ghost_type
         self.corner = corner
         self.mode = mode
-        self.respawn_timer = respawn_timer
+        self.respawn_timer: float = 0
         self.position = corner
-        self.direction = direction
         self.maze_wrapper = maze_wrapper
 
-    def choose_target(self,
-                      player: Player, blinky_position: tuple[int, int]
-                      ) -> tuple[int, int]:
+    def get_target(
+            self, player: Player, blinky_position: tuple[int, int]
+            ) -> tuple[int, int]:
         """ calculate the target based on the ghost's personality """
         if self.ghost_type == "blinky":
-            pass
-        elif self.ghost_type == "pinky":
-            pass
-        elif self.ghost_type == "clyde":
-            pass
-        elif self.ghost_type == "inky":
-            pass
+            # chase the player directly
+            return player.position
+        if self.ghost_type == "pinky":
+            # chase 4 tiles ahead of player in its direction
+            direction = player.current_direction
+            target = (
+                player.position[0] + direction.value[0] * 4,
+                player.position[1] + direction.value[1] * 4
+                )
+            if not self.maze_wrapper.is_walkable(target[0], target[1]):
+                return player.position
+            return target
 
-    @staticmethod
+        if self.ghost_type == "inky":
+            # 2 tiles ahead of player direction -> calculate distance between
+            # blinky and that spot -> distance * 2 in 90 degree
+            direction = player.current_direction
+            x_two_tiles = player.position[0] + direction.value[0] * 2
+            y_two_tiles = player.position[1] + direction.value[1] * 2
+            vector_from_blinky = (
+                    (x_two_tiles - blinky_position[0]),
+                    (y_two_tiles - blinky_position[1])
+                    )
+            double = (vector_from_blinky[0] * 2, vector_from_blinky[1] * 2)
+            target = (
+                (double[0] + blinky_position[0]),
+                (double[1] + blinky_position[1]))
+            if not self.maze_wrapper.is_walkable(target[0], target[1]):
+                return player.position
+            return target
+        return player.position
+
+        if self.ghost_type == "clyde":
+            # if distance between clyde > 8 chase else go back to corner
+            x_player = player.current_direction.value[0]
+            y_player = player.current_direction.value[1]
+            x_ghost = self.position[0]
+            y_ghost = self.position[1]
+            try:
+                distance = math.sqrt(
+                    (x_player - x_ghost) + (y_player - y_ghost))
+                if distance > 8:
+                    return player.position
+                return self.corner
+            except ValueError:
+                return player.position
+
+    def find_path(
+            self, player: Player, blinky_position: tuple[int, int]
+            ) -> list[tuple[int, int]]:
+        """ Finds path usinf BFS and the target based on ghost personality"""
+        target = self.get_target(
+            player=player, blinky_position=blinky_position)
+        return self.bfs(self.position, target)
+
     def bfs(
         self, start: tuple[int, int], target: tuple[int, int]
     ) -> list[tuple[int, int]]:
@@ -46,25 +92,39 @@ class Ghost:
                       Direction.W,
                       Direction.S
                       ]
-        queue = deque()
+        queue: deque = deque()
         visited_tiles = []
         queue.append(start)
-        visited_tiles.append({None: start})
+        parent_child: dict[tuple[int, int],
+                           tuple[int, int] | None] = {start: None}
+
         while queue:
-            parent, current = queue.popleft().items()
-            visited_tiles.append({parent: current})
+            current = queue.popleft()
+            visited_tiles.append(current)
+            x, y = current
             for direction in directions:
-                x, y = current
-                if self.maze_wrapper.can_move(x, y, direction)\
-                        and current not in visited_tiles\
-                        and (x, y) not in queue:
+                if self.maze_wrapper.can_move(x, y, direction):
                     neighbour = (
                         x + direction.value[0], y + direction.value[1])
 
-                    if neighbour == target:
-                        break
-                    queue.append({current: neighbour})
+                    if neighbour not in visited_tiles:
+                        queue.append(neighbour)
+                        parent_child[neighbour] = current
+            if neighbour == target:
+                break
 
-        path = []
+        rev_path = [target]
+        parent = parent_child[target]
         while parent is not None:
-            path.append(visited_tiles)
+            rev_path.append(parent)
+            parent = parent_child[parent]
+
+        rev_path.reverse()
+        return rev_path
+
+    def update(self, player: Player, blinky_position: tuple[int, int]) -> None:
+        """ Update ghost movement """
+        path = self.find_path(player, blinky_position)
+
+        while path:
+            self.position = path.pop(0)
