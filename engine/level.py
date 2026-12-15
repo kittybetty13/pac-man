@@ -22,6 +22,7 @@ class Level:
         self.level_timer = 0
         self.create_level()
         self.pacgums_positions = self.place_pacgums()
+        
 
     def create_level(self) -> None:
         """ Create the maze, player, four ghosts, pacgums and timer"""

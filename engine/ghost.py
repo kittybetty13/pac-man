@@ -15,62 +15,67 @@ class Ghost:
         """ Constructor """
         self.ghost_type = ghost_type
         self.corner = corner
+        self.direction: Direction | None = None
         self.mode = mode
         self.respawn_timer: float = 0
         self.position = corner
         self.maze_wrapper = maze_wrapper
+        self.path: list[tuple[int, int]] = []
 
     def get_target(
             self, player: Player, blinky_position: tuple[int, int]
             ) -> tuple[int, int]:
         """ calculate the target based on the ghost's personality """
-        if self.ghost_type == "blinky":
-            # chase the player directly
-            return player.position
-        if self.ghost_type == "pinky":
-            # chase 4 tiles ahead of player in its direction
-            direction = player.current_direction
-            target = (
-                player.position[0] + direction.value[0] * 4,
-                player.position[1] + direction.value[1] * 4
-                )
-            if not self.maze_wrapper.is_walkable(target[0], target[1]):
+        if self.mode == "normal":
+            if self.ghost_type == "blinky":
+                # chase the player directly
                 return player.position
-            return target
-
-        if self.ghost_type == "inky":
-            # 2 tiles ahead of player direction -> calculate distance between
-            # blinky and that spot -> distance * 2 in 90 degree
-            direction = player.current_direction
-            x_two_tiles = player.position[0] + direction.value[0] * 2
-            y_two_tiles = player.position[1] + direction.value[1] * 2
-            vector_from_blinky = (
-                    (x_two_tiles - blinky_position[0]),
-                    (y_two_tiles - blinky_position[1])
+            if self.ghost_type == "pinky":
+                # chase 4 tiles ahead of player in its direction
+                direction = player.current_direction
+                target = (
+                    player.position[0] + direction.value[0] * 4,
+                    player.position[1] + direction.value[1] * 4
                     )
-            double = (vector_from_blinky[0] * 2, vector_from_blinky[1] * 2)
-            target = (
-                (double[0] + blinky_position[0]),
-                (double[1] + blinky_position[1]))
-            if not self.maze_wrapper.is_walkable(target[0], target[1]):
-                return player.position
-            return target
-        return player.position
-
-        if self.ghost_type == "clyde":
-            # if distance between clyde > 8 chase else go back to corner
-            x_player = player.current_direction.value[0]
-            y_player = player.current_direction.value[1]
-            x_ghost = self.position[0]
-            y_ghost = self.position[1]
-            try:
-                distance = math.sqrt(
-                    (x_player - x_ghost) + (y_player - y_ghost))
-                if distance > 8:
+                if not self.maze_wrapper.is_walkable(target[0], target[1]):
                     return player.position
-                return self.corner
-            except ValueError:
-                return player.position
+                return target
+
+            if self.ghost_type == "inky":
+                # 2 tiles ahead of player direction -> calculate distance between
+                # blinky and that spot -> distance * 2 in 90 degree
+                direction = player.current_direction
+                x_two_tiles = player.position[0] + direction.value[0] * 2
+                y_two_tiles = player.position[1] + direction.value[1] * 2
+                vector_from_blinky = (
+                        (x_two_tiles - blinky_position[0]),
+                        (y_two_tiles - blinky_position[1])
+                        )
+                double = (vector_from_blinky[0] * 2, vector_from_blinky[1] * 2)
+                target = (
+                    (double[0] + blinky_position[0]),
+                    (double[1] + blinky_position[1]))
+                if not self.maze_wrapper.is_walkable(target[0], target[1]):
+                    return player.position
+                return target
+
+            if self.ghost_type == "clyde":
+                # if distance between clyde > 8 chase else go back to corner
+                x_player = player.current_direction.value[0]
+                y_player = player.current_direction.value[1]
+                x_ghost = self.position[0]
+                y_ghost = self.position[1]
+                try:
+                    distance = math.sqrt(
+                        (x_player - x_ghost) + (y_player - y_ghost))
+                    if distance > 8:
+                        return player.position
+                    return self.corner
+                except ValueError:
+                    return player.position
+            return player.position
+
+        return self.corner
 
     def find_path(
             self, player: Player, blinky_position: tuple[int, int]
@@ -120,11 +125,25 @@ class Ghost:
             parent = parent_child[parent]
 
         rev_path.reverse()
+        rev_path.pop(0)
         return rev_path
 
     def update(self, player: Player, blinky_position: tuple[int, int]) -> None:
         """ Update ghost movement """
-        path = self.find_path(player, blinky_position)
-
-        while path:
-            self.position = path.pop(0)
+        if self.path:
+            directions = [Direction.N,
+                          Direction.E,
+                          Direction.W,
+                          Direction.S
+                          ]
+            current_position = self.position
+            self.position = self.path.pop(0)
+            next_position = self.position
+            x_delta = next_position[0] - current_position[0]
+            y_delta = next_position[1] - current_position[1]
+            for direction in directions:
+                if x_delta == direction.value[0] and \
+                        y_delta == direction.value[1]:
+                    self.direction = direction
+        else:
+            self.path = self.find_path(player, blinky_position)
