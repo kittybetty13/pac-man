@@ -40,18 +40,22 @@ class GameUI:
         self.normal_pacgums = self.pacgums.get("pacgums_tiles")
         maze = self.game.level_manager.current_level.maze
 
+        running = True
         player = self.game.level_manager.current_level.player
         width, height = self.get_screen_dimension()
         screen = pygame.display.set_mode((width, height))
         pygame.display.set_caption("PACMAN")
         self.hud = DrawHud(screen, width, height, self.game)
-
+        self.menu = DrawMenu(screen, width, height, self.game)
         fps = 60
         frame_time = 1.0 / fps
 
         last = time.perf_counter()
-        DrawMenu(screen, width, height, self.game).draw_menu()
-        running = True
+        self.menu.draw_menu()
+        game_state = self.menu.game_state
+        print("game_state", game_state)
+        if game_state == "exit":
+            running = False
         while running:
             now = time.perf_counter()
             dt = now - last
@@ -85,6 +89,7 @@ class GameUI:
         self.draw_pacgums(screen)
         self.draw_super_pacgums(screen)
         self.draw_player(player, screen)
+        self.draw_blinky()
 
     def draw_maze(
         self,
@@ -96,8 +101,10 @@ class GameUI:
         """Display maze on window"""
 
         background = (0, 0, 0)
-        wall_color = (0, 0, 255)
-        PATTERN_COLOR = (255, 192, 0)
+        wall_color = (0, 128, 255)
+        PATTERN_COLOR = (255, 102, 255)
+
+
         TOP_MARGIN = 150
         BOTTOM_MARGIN = 60
         SIDES_MARGIN = 20
@@ -192,6 +199,9 @@ class GameUI:
         else:
             new_img_w *= 0.7
             new_img_h *= 0.7
+            
+            new_img_w = int(new_img_w)
+            new_img_h = int(new_img_h)
 
             draw_x = int(self.player_pixel_x +
                          (self.cell_width - new_img_w) / 2)
@@ -203,7 +213,7 @@ class GameUI:
 
     def draw_pacgums(self, screen: pygame.Surface):
         pacgums_tiles = self.normal_pacgums
-        pacgums_color = (255, 165, 0)
+        pacgums_color = (255, 0, 255)
 
         for pos in pacgums_tiles:
             pixel_x, pixel_y = self.grid_to_screen(pos)
@@ -218,7 +228,7 @@ class GameUI:
 
     def draw_super_pacgums(self, screen):
         self.super_pacgums = self.super_pacgums
-        pacgums_color = (255, 165, 0)
+        pacgums_color = (0, 255, 255)
 
         for pos in self.super_pacgums:
             pixel_x, pixel_y = self.grid_to_screen(pos)
@@ -233,6 +243,12 @@ class GameUI:
 
     def draw_ghosts(self):
         pass
+    
+    def draw_blinky(self):
+        ghost_type = "blinky"
+        corner_pos = self.game.level_manager.current_level.ghosts.get(ghost_type).corner
+        # print(corner_pos)
+        
 
     def move_player(self, player, dt):
         if self.is_moving is False:

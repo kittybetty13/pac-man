@@ -21,7 +21,7 @@ def main() -> None:
         
         game = Game(config)
         game_ui = GameUI(game)
-        game.start()
+        # game.start()
         game_ui.run_game()
     except KeyboardInterrupt:
         sys.exit()
