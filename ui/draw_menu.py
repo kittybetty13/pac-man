@@ -17,13 +17,15 @@ class DrawMenu:
         self.points_per_pacgum = game.config.get("points_per_pacgum")
         self.points_per_super_pacgum = game.config.get(
             "points_per_super_pacgum")
+        self.events = None
+        self.game_state = None
+
 
     def draw_menu(self):
         running = True
         while running:
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    running = False
+            self.events = pygame.event.get()
+            running = self.handle_events()
             self.screen.fill((0, 0, 0))
             self.draw_pacman_title()
             self.draw_play_title()
@@ -34,6 +36,7 @@ class DrawMenu:
     def draw_text(self, text, color, scale, top_margin):
         self.offset = 0
         total_text_width = 0
+        
         for ch in text:
             if ch == " ":
                 total_text_width += 4 * scale
@@ -49,9 +52,11 @@ class DrawMenu:
                 if letter == ch:
                     self.draw_letter(letter, color, scale,
                                      self.start_x, self.start_y)
+                    
 
     def draw_letter(self, letter, color, scale, start_x, start_y):
         choosen_letter = self.characters.get(letter)
+        
         for row, bit_block in enumerate(choosen_letter):
             for col, bit in enumerate(bit_block):
                 if bit == "1":
@@ -60,7 +65,7 @@ class DrawMenu:
                             x = (col * scale) + dx + self.offset + start_x
                             y = (row * scale) + dy + start_y
                             self.screen.set_at((x, y), color)
-
+        
         self.offset += 6 * scale
 
     def draw_pacman_title(self):
@@ -114,4 +119,36 @@ class DrawMenu:
         return top_margin
     
     def handle_events(self):
-        pass
+        text = "PLAY"
+        exit_text = "EXIT"
+        scale = 6
+        play_x, play_width, play_y, play_height = self.get_state_dimensions(text, scale, 150)
+        exit_x, exit_width, exit_y, exit_height = self.get_state_dimensions(exit_text, scale, 790)
+
+        
+        running = True
+        for event in self.events:
+            if event.type == pygame.QUIT:
+                running = False
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                mouse_x, mouse_y = event.pos
+                if mouse_x >= play_x and mouse_x <= play_width and mouse_y >= play_y and mouse_y <= play_height:
+                    running = False
+                    self.game_state = "playing"
+                if mouse_x >= exit_x and mouse_x <= exit_width and mouse_y >= exit_y and mouse_y <= exit_height:
+                    self.game_state = "exit"
+                    running = False
+        return running
+
+    def get_state_dimensions(self, text, scale, top_margin):
+        total_text_width = 0
+        for ch in text:
+            total_text_width += 6 * scale
+
+        text_x= (self.screen_width - total_text_width) // 2
+        text_width = text_x + total_text_width
+        text_y = self.top_margin + top_margin
+        text_height =  text_y + 7 * scale
+        
+        return (text_x, text_width, text_y, text_height)
+        
