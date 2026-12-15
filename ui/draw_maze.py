@@ -73,7 +73,7 @@ class GameUI:
 
             self.draw(screen, player, maze, width, height)
             self.move_player(player, dt)
-            # self.game.update()
+            self.game.update()
             self.game.level_manager.current_level.collect_pagums()
             elapsed_time = time.perf_counter() - now
             if elapsed_time < frame_time:
@@ -335,6 +335,7 @@ class GameUI:
                 else:
                     self.player_pixel_y -= pixels_can_move
             distance -= pixels_can_move
+
 
     def handle_events(self, events: list, player) -> bool:
         """Select direction based on event-key """

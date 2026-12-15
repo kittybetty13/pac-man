@@ -21,6 +21,7 @@ class Ghost:
         self.position = corner
         self.maze_wrapper = maze_wrapper
         self.path: list[tuple[int, int]] = []
+        self.current_target: tuple[int, int] | None = None
 
     def get_target(
             self, player: Player, blinky_position: tuple[int, int]
@@ -61,13 +62,13 @@ class Ghost:
 
             if self.ghost_type == "clyde":
                 # if distance between clyde > 8 chase else go back to corner
-                x_player = player.current_direction.value[0]
-                y_player = player.current_direction.value[1]
+                x_player = player.position[0]
+                y_player = player.position[1]
                 x_ghost = self.position[0]
                 y_ghost = self.position[1]
                 try:
                     distance = math.sqrt(
-                        (x_player - x_ghost) + (y_player - y_ghost))
+                        (x_player - x_ghost) ** 2 + (y_player - y_ghost) ** 2)
                     if distance > 8:
                         return player.position
                     return self.corner
@@ -130,12 +131,18 @@ class Ghost:
 
     def update(self, player: Player, blinky_position: tuple[int, int]) -> None:
         """ Update ghost movement """
+        directions = [Direction.N,
+                      Direction.E,
+                      Direction.W,
+                      Direction.S
+                      ]
+        if self.position == self.current_target:
+            return
+        new_target = self.get_target(player, blinky_position)
+        if new_target != self.current_target:
+            self.path = self.find_path(player, blinky_position)
+            self.current_target = new_target
         if self.path:
-            directions = [Direction.N,
-                          Direction.E,
-                          Direction.W,
-                          Direction.S
-                          ]
             current_position = self.position
             self.position = self.path.pop(0)
             next_position = self.position
@@ -147,3 +154,4 @@ class Ghost:
                     self.direction = direction
         else:
             self.path = self.find_path(player, blinky_position)
+            self.current_target = self.get_target(player, blinky_position)
