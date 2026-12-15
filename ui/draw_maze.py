@@ -45,17 +45,22 @@ class GameUI:
         width, height = self.get_screen_dimension()
         screen = pygame.display.set_mode((width, height))
         pygame.display.set_caption("PACMAN")
+
         self.hud = DrawHud(screen, width, height, self.game)
         self.menu = DrawMenu(screen, width, height, self.game)
+
         fps = 60
         frame_time = 1.0 / fps
 
         last = time.perf_counter()
+
         self.menu.draw_menu()
         game_state = self.menu.game_state
         print("game_state", game_state)
         if game_state == "exit":
             running = False
+            
+        img_size = self.get_ghosts_imgs()
         while running:
             now = time.perf_counter()
             dt = now - last
@@ -68,16 +73,7 @@ class GameUI:
 
             self.draw(screen, player, maze, width, height)
             self.move_player(player, dt)
-            self.game.level_manager.current_level.collect_pagums()
-            elapsed_time = time.perf_counter() - now
-            if elapsed_time < frame_time:
-                time.sleep(frame_time - elapsed_time)
-        pygame.quit()
-        sys.exit()
-
-    def draw(self, screen, player, maze, WIDTH, HEIGHT):
-        self.draw_maze(screen, maze, WIDTH, HEIGHT)
-
+            self.game.update()
         if self.player_pixel_x is None:
             px, py = player.position
             self.player_pixel_x = self.maze_x + px * self.cell_width
@@ -89,7 +85,10 @@ class GameUI:
         self.draw_pacgums(screen)
         self.draw_super_pacgums(screen)
         self.draw_player(player, screen)
-        self.draw_blinky()
+        self.draw_ghost(screen, "blinky", "red")
+        self.draw_ghost(screen, "pinky", "pink")
+        self.draw_ghost(screen, "inky", "blue")
+        self.draw_ghost(screen, "clyde", "yellow")
 
     def draw_maze(
         self,
@@ -199,9 +198,6 @@ class GameUI:
         else:
             new_img_w *= 0.7
             new_img_h *= 0.7
-            
-            new_img_w = int(new_img_w)
-            new_img_h = int(new_img_h)
 
             draw_x = int(self.player_pixel_x +
                          (self.cell_width - new_img_w) / 2)
@@ -241,14 +237,43 @@ class GameUI:
                 for px in range(pixel_x, pixel_x + pacgum_width + 1):
                     screen.set_at((px, py), pacgums_color)
 
-    def draw_ghosts(self):
-        pass
-    
-    def draw_blinky(self):
-        ghost_type = "blinky"
-        corner_pos = self.game.level_manager.current_level.ghosts.get(ghost_type).corner
-        # print(corner_pos)
-        
+    def draw_ghost(self, screen, ghost_name, sprite_name):
+        ghost = self.game.level_manager.current_level.ghosts.get(ghost_name)
+
+        sprite_x, sprite_y = self.ghosts[sprite_name][0]
+
+        new_w = int(self.cell_width * 0.9)
+        new_h = int(self.cell_height * 0.9)
+
+        new_img = pygame.Surface((new_w, new_h), pygame.SRCALPHA)
+
+        for py in range(new_h):
+            for px in range(new_w):
+                old_x = int(px * (256 / new_w)) + sprite_x
+                old_y = int(py * (256 / new_h)) + sprite_y
+
+                color = self.img_surface.get_at((old_x, old_y))
+                new_img.set_at((px, py), color)
+
+                cell_x, cell_y = self.grid_to_screen(ghost.position)
+
+            draw_x = int(cell_x + (self.cell_width - new_w) / 2)
+            draw_y = int(cell_y + (self.cell_height - new_h) / 2)
+
+            screen.blit(new_img, (draw_x, draw_y))
+   
+    def get_ghosts_imgs(self):
+        ghost_img = "imgs/girly_ghosts.png"
+        self.img_surface = pygame.image.load(ghost_img)
+        print("Image dimensions:", self.img_surface.get_size())
+        img_size = self.img_surface.get_size()
+        self.ghosts = {
+            "red": [(0, 0), (256, 0), (512, 0), (768,0)],
+            "pink": [(0, 256), (256, 256), (512, 256), (768,256)],
+            "blue": [(0, 512), (256, 512), (512, 512), (768,512)],
+            "yellow": [(0, 768), (256, 768), (512, 768), (768,768)],
+        }
+        return img_size
 
     def move_player(self, player, dt):
         if self.is_moving is False:
