@@ -73,7 +73,17 @@ class GameUI:
 
             self.draw(screen, player, maze, width, height)
             self.move_player(player, dt)
-            self.game.update()
+            # self.game.update()
+            self.game.level_manager.current_level.collect_pagums()
+            elapsed_time = time.perf_counter() - now
+            if elapsed_time < frame_time:
+                time.sleep(frame_time - elapsed_time)
+        pygame.quit()
+        sys.exit()
+
+    def draw(self, screen, player, maze, WIDTH, HEIGHT):
+        self.draw_maze(screen, maze, WIDTH, HEIGHT)
+
         if self.player_pixel_x is None:
             px, py = player.position
             self.player_pixel_x = self.maze_x + px * self.cell_width
