@@ -116,7 +116,7 @@ class Ghost:
                     if neighbour not in visited_tiles:
                         queue.append(neighbour)
                         parent_child[neighbour] = current
-            if neighbour == target:
+            if current == target:
                 break
 
         rev_path = [target]
