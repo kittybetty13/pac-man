@@ -55,8 +55,7 @@ class Ghost:
             if not self.maze_wrapper.is_walkable(target[0], target[1]):
                 return player.position
             return target
-        return player.position
-
+        
         if self.ghost_type == "clyde":
             # if distance between clyde > 8 chase else go back to corner
             x_player = player.current_direction.value[0]
@@ -71,6 +70,7 @@ class Ghost:
                 return self.corner
             except ValueError:
                 return player.position
+        return player.position
 
     def find_path(
             self, player: Player, blinky_position: tuple[int, int]
