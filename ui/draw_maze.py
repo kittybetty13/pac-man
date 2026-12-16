@@ -38,12 +38,16 @@ class GameUI:
         self.pacgums = self.game.level_manager.current_level.pacgums_positions
         self.super_pacgums = self.pacgums.get("super_pacgums_tiles")
         self.normal_pacgums = self.pacgums.get("pacgums_tiles")
+        self.ghosts_visual = {}
+        self.ghosts_speed = 420
         maze = self.game.level_manager.current_level.maze
 
         running = True
         player = self.game.level_manager.current_level.player
         width, height = self.get_screen_dimension()
         screen = pygame.display.set_mode((width, height))
+        self.create_maze_once(maze, width, height)
+        self.get_load_pacman_imgs()
         pygame.display.set_caption("PACMAN")
 
         self.hud = DrawHud(screen, width, height, self.game)
@@ -70,10 +74,11 @@ class GameUI:
             running = self.handle_events(events, player)
             self.hud.draw_hud()
             pygame.display.flip()
-
             self.draw(screen, player, maze, width, height)
+            
             self.move_player(player, dt)
-            self.game.update()
+            self.game.update(dt)
+            self.move_ghosts(dt)
             self.game.level_manager.current_level.collect_pagums()
             elapsed_time = time.perf_counter() - now
             if elapsed_time < frame_time:
@@ -82,7 +87,9 @@ class GameUI:
         sys.exit()
 
     def draw(self, screen, player, maze, WIDTH, HEIGHT):
-        self.draw_maze(screen, maze, WIDTH, HEIGHT)
+        # self.draw_maze(screen, maze, WIDTH, HEIGHT)
+        
+        screen.blit(self.maze_surface, (0, 0))
 
         if self.player_pixel_x is None:
             px, py = player.position
@@ -95,10 +102,14 @@ class GameUI:
         self.draw_pacgums(screen)
         self.draw_super_pacgums(screen)
         self.draw_player(player, screen)
-        self.draw_ghost(screen, "blinky", "red")
-        self.draw_ghost(screen, "pinky", "pink")
-        self.draw_ghost(screen, "inky", "blue")
-        self.draw_ghost(screen, "clyde", "yellow")
+        self.draw_ghost(screen, "blinky")
+        self.draw_ghost(screen, "pinky")
+        self.draw_ghost(screen, "inky")
+        self.draw_ghost(screen, "clyde")
+
+    def create_maze_once(self, maze, width, height):
+        self.maze_surface = pygame.Surface((width, height))
+        self.draw_maze(self.maze_surface, maze, width, height)
 
     def draw_maze(
         self,
@@ -171,35 +182,12 @@ class GameUI:
 
     def draw_player(self, player, screen):
         imgs_path = "imgs/"
-        new_img_w = int(self.cell_width)
-        new_img_h = int(self.cell_height)
+
 
         # if there's imgs folder
         if os.path.isdir(imgs_path):
-            pacman_img = ""
-            if player.current_direction == Direction.N:
-                pacman_img = "imgs/pacman_up.png"
-            elif player.current_direction == Direction.E:
-                pacman_img = "imgs/pacman_right.png"
-            elif player.current_direction == Direction.S:
-                pacman_img = "imgs/pacman_down.png"
-            elif player.current_direction == Direction.W:
-                pacman_img = "imgs/pacman_left.png"
-
-            image = pygame.image.load(pacman_img)
-            image_w, image_h = image.get_size()
-            # must check the second argument
-            new_img = pygame.Surface((new_img_w, new_img_h), pygame.SRCALPHA)
-
-            for py in range(new_img_h):
-                for px in range(new_img_w):
-                    old_x = int(px * image_w / new_img_w)
-                    old_y = int(py * image_h / new_img_h)
-
-                    color = image.get_at((old_x, old_y))
-
-                    new_img.set_at((px, py), color)
-
+            new_img = self.player_imgs[player.current_direction]
+            new_img_w, new_img_h = new_img.get_size()
             draw_x = int(self.player_pixel_x +
                          (self.cell_width - new_img_w) / 2)
             draw_y = int(self.player_pixel_y +
@@ -247,16 +235,17 @@ class GameUI:
                 for px in range(pixel_x, pixel_x + pacgum_width + 1):
                     screen.set_at((px, py), pacgums_color)
 
-    def draw_ghost(self, screen, ghost_name, sprite_name):
+    def draw_ghost(self, screen, ghost_name):
         ghost = self.game.level_manager.current_level.ghosts.get(ghost_name)
 
-        sprite_x, sprite_y = self.ghosts[sprite_name][0]
 
         new_w = int(self.cell_width * 0.9)
         new_h = int(self.cell_height * 0.9)
 
         new_img = pygame.Surface((new_w, new_h), pygame.SRCALPHA)
-
+        sprite_x = self.ghosts_img[ghost_name]["x"]
+        sprite_y = self.ghosts_img[ghost_name]["y"]
+        
         for py in range(new_h):
             for px in range(new_w):
                 old_x = int(px * (256 / new_w)) + sprite_x
@@ -265,26 +254,72 @@ class GameUI:
                 color = self.img_surface.get_at((old_x, old_y))
                 new_img.set_at((px, py), color)
 
-                cell_x, cell_y = self.grid_to_screen(ghost.position)
+            
+        visual = self.ghosts_visual.get(ghost_name)
+        if visual is None:
+            target_ghost_x, target_ghost_y = self.grid_to_screen(ghost.position)
+            self.ghosts_visual[ghost_name] = {
+                "x": target_ghost_x,
+                "y": target_ghost_y,
+                "target_x": target_ghost_x,
+                "target_y": target_ghost_y
+            }
+        visual = self.ghosts_visual.get(ghost_name)
+        
+        draw_x = int(visual["x"] + (self.cell_width - new_w) / 2)
+        draw_y = int(visual["y"] + (self.cell_height - new_h) / 2)
 
-            draw_x = int(cell_x + (self.cell_width - new_w) / 2)
-            draw_y = int(cell_y + (self.cell_height - new_h) / 2)
-
-            screen.blit(new_img, (draw_x, draw_y))
+        screen.blit(new_img, (draw_x, draw_y))
    
     def get_ghosts_imgs(self):
+        ghost = self.game.level_manager.current_level.ghosts
+        
         ghost_img = "imgs/girly_ghosts.png"
         self.img_surface = pygame.image.load(ghost_img)
         print("Image dimensions:", self.img_surface.get_size())
         img_size = self.img_surface.get_size()
         self.ghosts = {
-            "red": [(0, 0), (256, 0), (512, 0), (768,0)],
-            "pink": [(0, 256), (256, 256), (512, 256), (768,256)],
-            "blue": [(0, 512), (256, 512), (512, 512), (768,512)],
-            "yellow": [(0, 768), (256, 768), (512, 768), (768,768)],
+            "blinky": [(0, 0), (256, 0), (512, 0), (768,0)],
+            "pinky": [(0, 256), (256, 256), (512, 256), (768,256)],
+            "inky": [(0, 512), (256, 512), (512, 512), (768,512)],
+            "clyde": [(0, 768), (256, 768), (512, 768), (768,768)],
         }
+        self.ghosts_img = {}
+        for name, ghost in ghost.items():
+            sprite_x, sprite_y = self.ghosts[name][0]
+            self.ghosts_img[name] = {"x": sprite_x, "y": sprite_y}
         return img_size
 
+    def get_load_pacman_imgs(self):
+        self.player_imgs = {}
+        
+        img_directions = {
+            Direction.N: "imgs/pacman_up.png",
+            Direction.S: "imgs/pacman_down.png",
+            Direction.E: "imgs/pacman_right.png",
+            Direction.W: "imgs/pacman_left.png",
+        }
+        
+        for direction, path in img_directions.items():
+            image = pygame.image.load(path)
+            image_w, image_h = image.get_size()
+            
+            new_img_w = int(self.cell_width)
+            new_img_h = int(self.cell_height)
+            # must check the second argument
+            new_img = pygame.Surface((new_img_w, new_img_h), pygame.SRCALPHA)
+
+            for py in range(new_img_h):
+                for px in range(new_img_w):
+                    old_x = int(px * image_w / new_img_w)
+                    old_y = int(py * image_h / new_img_h)
+
+                    color = image.get_at((old_x, old_y))
+
+                    new_img.set_at((px, py), color)
+
+            self.player_imgs[direction] = new_img
+            
     def move_player(self, player, dt):
         if self.is_moving is False:
             return
@@ -336,7 +371,36 @@ class GameUI:
                     self.player_pixel_y -= pixels_can_move
             distance -= pixels_can_move
 
+    def move_ghosts(self, dt):
+        ghosts = self.game.level_manager.current_level.ghosts
+        for name, ghost in ghosts.items():
+            target_ghost_x, target_ghost_y = self.grid_to_screen(ghost.position)
+            if name not in self.ghosts_visual:
+                self.ghosts_visual[name] = {
+                    "x": target_ghost_x,
+                    "y": target_ghost_y,
+                    "target_x": target_ghost_x,
+                    "target_y": target_ghost_y
+                }
+        
+            visual = self.ghosts_visual.get(name)
+            
+            visual['target_x'] = target_ghost_x
+            visual['target_y'] = target_ghost_y
+            dx = visual['target_x'] - visual.get("x")
+            dy = visual['target_y'] - visual.get("y")
+            
+            distance = (dx ** 2 + dy ** 2) ** 0.5
+            
+            if distance > 0:
+                speed = self.cell_width / ghost.move_interval
 
+                step = min(speed * dt, distance)
+                
+                visual["x"] += (dx / distance) * step
+                visual["y"] += (dy / distance) * step
+        print(self.ghosts_visual)
+    
     def handle_events(self, events: list, player) -> bool:
         """Select direction based on event-key """
         running = True

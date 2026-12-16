@@ -30,8 +30,8 @@ class Game:
                     current_level.handle_player_direction(
                         direction)
 
-    def update(self) -> None:
+    def update(self, dt) -> None:
         if self.level_manager.current_level is not None:
-            self.level_manager.current_level.update()
+            self.level_manager.current_level.update(dt)
         # print(self.score)
         # print(self.level_manager.current_level.number)

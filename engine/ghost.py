@@ -10,7 +10,9 @@ class Ghost:
     def __init__(
             self, ghost_type: str,
             corner: tuple[int, int],
-            maze_wrapper: MazeWrapper, mode: str = "normal"
+            maze_wrapper: MazeWrapper,
+            mode: str = "normal",
+            move_interval = 0.4
     ) -> None:
         """ Constructor """
         self.ghost_type = ghost_type
@@ -20,8 +22,9 @@ class Ghost:
         self.respawn_timer: float = 0
         self.position = corner
         self.maze_wrapper = maze_wrapper
-        self.path: list[tuple[int, int]] = []
-        self.current_target: tuple[int, int] | None = None
+        self.path = []
+        self.move_timer = 0
+        self.move_interval = move_interval
 
     def get_target(
             self, player: Player, blinky_position: tuple[int, int]
@@ -129,29 +132,19 @@ class Ghost:
         rev_path.pop(0)
         return rev_path
 
-    def update(self, player: Player, blinky_position: tuple[int, int]) -> None:
-        """ Update ghost movement """
-        directions = [Direction.N,
-                      Direction.E,
-                      Direction.W,
-                      Direction.S
-                      ]
-        if self.position == self.current_target:
-            return
-        new_target = self.get_target(player, blinky_position)
-        if new_target != self.current_target:
+    # def update(self, player: Player, blinky_position: tuple[int, int]) -> None:
+    #     """ Update ghost movement """
+    #     path = self.find_path(player, blinky_position)
+
+    #     while path:
+    #         self.position = path.pop(0)
+    
+    def update(self, player, blinky_position, dt):
+        self.move_timer += dt
+
+        if not self.path:
             self.path = self.find_path(player, blinky_position)
-            self.current_target = new_target
-        if self.path:
-            current_position = self.position
+
+        if self.move_timer >= self.move_interval and self.path:
             self.position = self.path.pop(0)
-            next_position = self.position
-            x_delta = next_position[0] - current_position[0]
-            y_delta = next_position[1] - current_position[1]
-            for direction in directions:
-                if x_delta == direction.value[0] and \
-                        y_delta == direction.value[1]:
-                    self.direction = direction
-        else:
-            self.path = self.find_path(player, blinky_position)
-            self.current_target = self.get_target(player, blinky_position)
+            self.move_timer = 0
