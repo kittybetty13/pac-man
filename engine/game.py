@@ -1,6 +1,12 @@
 from engine.level import LevelManager
 from engine.maze_wrapper import Direction
+from engine.ghost import GHOST_MODE
+from enum import Enum
 
+class GAMESTATE(Enum):
+    PLAYING = "playing"
+    GAMEOVER = "Game over"
+    WIN = "Win"
 
 class Game:
     """ Owns the whole session state
@@ -13,6 +19,10 @@ class Game:
         self.score = 0
         self.lives = config["lives"]
         self.level_manager = LevelManager(config)
+        self.frightened_mode: bool = False
+        self.frightened_duration: float = 8.0
+        self.frightened_elapsed: float = 0
+        self.game_state: GAMESTATE = GAMESTATE.PLAYING
 
     def start(self) -> None:
         """begin a new game session, initialize score/lives,
@@ -26,12 +36,49 @@ class Game:
     def handle_player_direction(self, direction: Direction) -> None:
         """ Forward a direction command to the current player """
         if self.level_manager.current_level is not None:
-            self.score += self.level_manager.\
+            # move player and get the score and type of collected pacgum
+            pacgum_type, score = self.level_manager.\
                     current_level.handle_player_direction(
                         direction)
+            self.score += score
+            if pacgum_type == "super_pacgum":
+                self.frightened_mode = True
+                # set frightened timer
+                self.level_manager.current_level.activate_frightened_mode()
+                self.frightened_elapsed = 0
 
     def update(self, dt) -> None:
+        if self.lives <= 0:
+            self.game_state = GAMESTATE.GAMEOVER
+            return
+
         if self.level_manager.current_level is not None:
             self.level_manager.current_level.update(dt)
-        # print(self.score)
-        # print(self.level_manager.current_level.number)
+            if self.frightened_mode:
+                self.frightened_elapsed += dt
+                if self.frightened_elapsed >= self.frightened_duration:
+                    self.frightened_mode = False
+                    self.level_manager.current_level.\
+                        deactivate_frightened_mode()
+            self.handle_collisions()
+
+    def handle_collisions(self):
+        # for ghost in self.level_manager.current_level.check_collisions():
+        #     print(ghost.ghost_type, ghost.mode)
+        collided_ghosts = self.level_manager.current_level.check_collisions()
+        if not collided_ghosts:
+            return
+        if any(g.mode == GHOST_MODE.NORMAL for g in collided_ghosts):
+            self.lives -= 1
+            self.level_manager.current_level.player.reset_player()
+            self.frightened_mode = False
+            self.frightened_elapsed = 0
+            for ghost in collided_ghosts:
+                ghost.mode = GHOST_MODE.NORMAL
+                ghost.position = ghost.corner
+        else:
+            for ghost in collided_ghosts:
+                if ghost.mode == GHOST_MODE.FRIGHTENED:
+                    ghost.mode = GHOST_MODE.EATEN
+                    self.score += self.config["points_per_ghost"]
+                    ghost.mode = GHOST_MODE.NORMAL

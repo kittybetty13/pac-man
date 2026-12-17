@@ -14,13 +14,10 @@ class Player:
         self.initial_direction = Direction.N
         self.requested_direction: Direction | None = None
         self.current_direction = self.initial_direction
-        self.time_interval: float = 0.15
-        self.time_counter: float = 0
 
     def reset_player(self) -> None:
         """ place Pac-Man at the starting tile after losing a life """
         self.position = self.initial_position
-        self.time_counter = 0
         self.current_direction = self.initial_direction
 
     def get_position(self) -> tuple[int, int]:

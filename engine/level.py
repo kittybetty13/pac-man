@@ -2,7 +2,7 @@ import random
 
 from engine.maze_wrapper import Direction, MazeWrapper
 from engine.player import Player
-from engine.ghost import Ghost
+from engine.ghost import Ghost, GHOST_MODE
 
 
 class Level:
@@ -22,6 +22,7 @@ class Level:
         self.level_timer = 0
         self.create_level()
         self.pacgums_positions = self.place_pacgums()
+
     def create_level(self) -> None:
         """ Create the maze, player, four ghosts, pacgums and timer"""
 
@@ -29,7 +30,12 @@ class Level:
             width=self.width, height=self.height, seed=self.seed)
         self.maze = self.maze_wrapper.get_maze()
         self.player: Player = Player(self.get_maze_center())
-        self.ghosts_inteval = {"blinky": 0.2, "pinky": 0.4, "inky": 0.5, "clyde": 0.6}
+        self.ghosts_inteval = {
+            "blinky": 0.2,
+            "pinky": 0.4,
+            "inky": 0.5,
+            "clyde": 0.6
+            }
         ghosts = {
             "blinky": (self.maze_wrapper.width - 1, 0),
             "pinky": (0, 0),
@@ -39,7 +45,8 @@ class Level:
         }
         self.ghosts: dict[str, Ghost] = {ghost: Ghost(
             ghost_type=ghost, corner=corner,
-            maze_wrapper=self.maze_wrapper, move_interval=self.ghosts_inteval[ghost])
+            maze_wrapper=self.maze_wrapper,
+            move_interval=self.ghosts_inteval[ghost])
             for ghost, corner in ghosts.items()}
 
     def get_maze_center(self) -> tuple[int, int]:
@@ -66,7 +73,7 @@ class Level:
             self.player.requested_direction, self.maze_wrapper)
         if self.player.position != current_player_position:
             return self.collect_pagums()
-        return 0
+        return (None, 0)
 
     def place_pacgums(self) -> dict[str, list]:
         """Place ordinary pacgums on eligible tiles and super pacgums
@@ -98,18 +105,38 @@ class Level:
                 "super_pacgums_tiles"]:
             self.pacgums_positions["super_pacgums_tiles"].remove(
                 self.player.position)
-            return self.super_pacgums_points
+            return ("super_pacgum", self.super_pacgums_points)
         if self.player.position in self.pacgums_positions["pacgums_tiles"]:
             self.pacgums_positions["pacgums_tiles"].remove(
                 self.player.position)
-            return self.pacgums_points
-        return 0
+            return ("pacgum", self.pacgums_points)
+        return (None, 0)
 
     def update(self, dt) -> None:
         """ Update level state"""
         blinky_position = self.ghosts["blinky"].position
         for ghost in self.ghosts.values():
             ghost.update(self.player, blinky_position, dt)
+
+    def activate_frightened_mode(self) -> None:
+        """ Activate frightened mode for all ghosts"""
+        for ghost in self.ghosts.values():
+            ghost.mode = GHOST_MODE.FRIGHTENED
+
+    def deactivate_frightened_mode(self) -> None:
+        """ Deactivate Frightened mode for frightened ghost back to normal"""
+        self.ghosts["blinky"].mode = GHOST_MODE.EATEN
+        for ghost in self.ghosts.values():
+            if ghost.mode == GHOST_MODE.FRIGHTENED:
+                ghost.mode = GHOST_MODE.NORMAL
+
+    def check_collisions(self) -> list[Ghost]:
+        """ Return a list of Normal/frightened ghosts colliding with player"""
+        return [
+            ghost for ghost in self.ghosts.values()
+            if ghost.mode != GHOST_MODE.EATEN and
+            self.player.position == ghost.position
+        ]
 
 
 class LevelManager:

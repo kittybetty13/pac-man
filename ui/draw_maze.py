@@ -60,7 +60,7 @@ class GameUI:
 
         self.menu.draw_menu()
         game_state = self.menu.game_state
-        print("game_state", game_state)
+        # print("game_state", game_state)
         if game_state == "exit":
             running = False
             
@@ -276,7 +276,7 @@ class GameUI:
         
         ghost_img = "imgs/girly_ghosts.png"
         self.img_surface = pygame.image.load(ghost_img)
-        print("Image dimensions:", self.img_surface.get_size())
+        # print("Image dimensions:", self.img_surface.get_size())
         img_size = self.img_surface.get_size()
         self.ghosts = {
             "blinky": [(0, 0), (256, 0), (512, 0), (768,0)],
@@ -399,7 +399,7 @@ class GameUI:
                 
                 visual["x"] += (dx / distance) * step
                 visual["y"] += (dy / distance) * step
-        print(self.ghosts_visual)
+        # print(self.ghosts_visual)
     
     def handle_events(self, events: list, player) -> bool:
         """Select direction based on event-key """
