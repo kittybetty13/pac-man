@@ -3,6 +3,7 @@ from engine.maze_wrapper import Direction
 from engine.ghost import GHOST_MODE
 from enum import Enum
 
+
 class GAMESTATE(Enum):
     PLAYING = "playing"
     LOST_LIFE = "Lost_life"
@@ -50,6 +51,7 @@ class Game:
                 self.frightened_elapsed = 0
 
     def update(self, dt) -> None:
+        
         if self.lives <= 0:
             self.game_state = GAMESTATE.GAMEOVER
             return
@@ -80,10 +82,10 @@ class Game:
             self.frightened_elapsed = 0
             for ghost in collided_ghosts:
                 ghost.mode = GHOST_MODE.NORMAL
-                ghost.position = ghost.corner
+                # ghost.position = ghost.corner
         else:
             for ghost in collided_ghosts:
-                if ghost.mode == GHOST_MODE.FRIGHTENED:
-                    ghost.mode = GHOST_MODE.EATEN
-                    self.score += self.config["points_per_ghost"]
-                    ghost.mode = GHOST_MODE.NORMAL
+                # if ghost.mode == GHOST_MODE.FRIGHTENED:
+                ghost.mode = GHOST_MODE.EATEN
+                self.score += self.config["points_per_ghost"]
+                ghost.mode = GHOST_MODE.NORMAL

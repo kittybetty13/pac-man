@@ -31,10 +31,10 @@ class Level:
         self.maze = self.maze_wrapper.get_maze()
         self.player: Player = Player(self.get_maze_center())
         self.ghosts_inteval = {
-            "blinky": 0.2,
-            "pinky": 0.4,
-            "inky": 0.5,
-            "clyde": 0.6
+            "blinky": 1,
+            "pinky": 1,
+            "inky": 1,
+            "clyde": 1
             }
         ghosts = {
             "blinky": (self.maze_wrapper.width - 1, 0),
@@ -117,6 +117,7 @@ class Level:
         blinky_position = self.ghosts["blinky"].position
         for ghost in self.ghosts.values():
             ghost.update(self.player, blinky_position, dt)
+            print(ghost.ghost_type, ghost.mode)
 
     def activate_frightened_mode(self) -> None:
         """ Activate frightened mode for all ghosts"""
