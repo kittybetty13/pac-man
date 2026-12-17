@@ -5,8 +5,10 @@ from enum import Enum
 
 class GAMESTATE(Enum):
     PLAYING = "playing"
+    LOST_LIFE = "Lost_life"
     GAMEOVER = "Game over"
     WIN = "Win"
+
 
 class Game:
     """ Owns the whole session state
@@ -51,6 +53,8 @@ class Game:
         if self.lives <= 0:
             self.game_state = GAMESTATE.GAMEOVER
             return
+        if self.lives > 0:
+            self.game_state = GAMESTATE.PLAYING
 
         if self.level_manager.current_level is not None:
             self.level_manager.current_level.update(dt)
@@ -70,6 +74,7 @@ class Game:
             return
         if any(g.mode == GHOST_MODE.NORMAL for g in collided_ghosts):
             self.lives -= 1
+            self.game_state = GAMESTATE.LOST_LIFE
             self.level_manager.current_level.player.reset_player()
             self.frightened_mode = False
             self.frightened_elapsed = 0
