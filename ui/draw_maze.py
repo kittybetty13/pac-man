@@ -5,11 +5,12 @@ from tkinter import Tk
 
 import pygame
 
-from engine.game import Game
+from engine.game import Game, GAMESTATE
 from engine.maze_wrapper import Direction
+from engine.player import Player
 from ui.draw_menu import DrawMenu
 from ui.draw_hud import DrawHud
-from engine.ghost import Ghost
+from engine.ghost import Ghost, GHOST_MODE
 
 
 class GameUI:
@@ -40,6 +41,9 @@ class GameUI:
         self.normal_pacgums = self.pacgums.get("pacgums_tiles")
         self.ghosts_visual = {}
         self.ghosts_speed = 420
+        self.ghostss = self.game.level_manager.current_level.ghosts
+        self.mode: bool = self.game.frightened_mode
+        
         maze = self.game.level_manager.current_level.maze
 
         running = True
@@ -65,7 +69,13 @@ class GameUI:
             running = False
             
         img_size = self.get_ghosts_imgs()
+        
+        self.prev_mode = self.mode
         while running:
+            self.mode = self.game.level_manager.current_level.ghosts.get("blinky").mode
+            if self.mode != self.prev_mode:
+                 self.create_maze_once(maze, width, height)
+                 self.prev_mode = self.mode
             now = time.perf_counter()
             dt = now - last
             last = now
@@ -74,26 +84,48 @@ class GameUI:
             running = self.handle_events(events, player)
             self.hud.draw_hud()
             pygame.display.flip()
-            self.draw(screen, player, maze, width, height)
+
+            # old_lives = self.game.lives
+            # print(self.game.game_state)
             
-            self.move_player(player, dt)
             self.game.update(dt)
+            
+            if self.game.game_state == GAMESTATE.LOST_LIFE:
+                # print("i lost a life")
+                self.reset_visual_pos(player, self.ghostss)
+                # print("im reset")
+            self.move_player(player, dt)
+            # print("Player: ", player.position)
+            
+            
+
+            
+                
+
             self.move_ghosts(dt)
+
             self.game.level_manager.current_level.collect_pagums()
+
+            self.pacgums = self.game.level_manager.current_level.pacgums_positions
+            self.super_pacgums = self.pacgums.get("super_pacgums_tiles")
+            self.normal_pacgums = self.pacgums.get("pacgums_tiles")
+
+            self.draw(screen, player)
+            # pygame.display.flip()
             elapsed_time = time.perf_counter() - now
             if elapsed_time < frame_time:
                 time.sleep(frame_time - elapsed_time)
         pygame.quit()
         sys.exit()
 
-    def draw(self, screen, player, maze, WIDTH, HEIGHT):
-        # self.draw_maze(screen, maze, WIDTH, HEIGHT)
+    def draw(self, screen, player):
         
         screen.blit(self.maze_surface, (0, 0))
 
         if self.player_pixel_x is None:
             px, py = player.position
             self.player_pixel_x = self.maze_x + px * self.cell_width
+            print(self.player_pixel_x)
             self.player_pixel_y = self.maze_y + py * self.cell_height
 
             self.target_pixel_x = self.player_pixel_x
@@ -122,7 +154,12 @@ class GameUI:
 
         background = (0, 0, 0)
         wall_color = (0, 128, 255)
+        wall_color = (0, 128, 255)
         PATTERN_COLOR = (255, 102, 255)
+        if self.mode == GHOST_MODE.FRIGHTENED:
+            wall_color = (25, 22, 184)
+            PATTERN_COLOR = (25, 22, 184)
+            
 
 
         TOP_MARGIN = 150
@@ -208,6 +245,8 @@ class GameUI:
     def draw_pacgums(self, screen: pygame.Surface):
         pacgums_tiles = self.normal_pacgums
         pacgums_color = (255, 0, 255)
+        if self.mode == GHOST_MODE.FRIGHTENED:
+            pacgums_color = (25, 22, 184)
 
         for pos in pacgums_tiles:
             pixel_x, pixel_y = self.grid_to_screen(pos)
@@ -320,56 +359,132 @@ class GameUI:
 
             self.player_imgs[direction] = new_img
             
-    def move_player(self, player, dt):
-        if self.is_moving is False:
+    # def move_player(self, player, dt):
+    #     if self.is_moving is False:
+    #         return
+
+    #     distance = self.player_speed * dt
+
+    #     while distance > 0:
+    #         dx = self.target_pixel_x - self.player_pixel_x
+    #         dy = self.target_pixel_y - self.player_pixel_y
+
+    #         remain_pixels = abs(dx) + abs(dy)
+
+    #         if remain_pixels <= 0:
+
+    #             old_position = player.position
+    #             requested_direction = player.requested_direction
+    #             self.player_pixel_x = self.target_pixel_x
+    #             self.player_pixel_y = self.target_pixel_y
+
+    #             if player.requested_direction is not None:
+    #                 self.game.handle_player_direction(requested_direction)
+
+    #             if old_position == player.position and self.has_started:
+    #                 self.game.handle_player_direction(player.current_direction)
+
+    #             if old_position == player.position:
+    #                 if not self.has_started:
+    #                     self.is_moving = False
+    #                     return
+
+    #                 self.game.handle_player_direction(player.current_direction)
+
+    #                 if old_position == player.position:
+    #                     self.is_moving = False
+    #                     return
+    #             self.has_started = True
+    #             x, y = player.position
+
+    #             self.target_pixel_x = self.maze_x + x * self.cell_width
+    #             self.target_pixel_y = self.maze_y + y * self.cell_height
+    #             player.requested_direction = requested_direction
+    #             continue
+
+    #         pixels_can_move = min(distance, remain_pixels)
+
+    #         if dx != 0:
+    #             if dx > 0:
+    #                 self.player_pixel_x += pixels_can_move
+    #             else:
+    #                 self.player_pixel_x -= pixels_can_move
+
+    #         elif dy != 0:
+    #             if dy > 0:
+    #                 self.player_pixel_y += pixels_can_move
+    #             else:
+    #                 self.player_pixel_y -= pixels_can_move
+    #         distance -= pixels_can_move
+    
+        
+    def move_player(self, player: Player, dt):
+        
+        # print("NEXT FRAME:",
+        #     self.player_pixel_x, self.player_pixel_y,
+        #     self.target_pixel_x, self.target_pixel_y)
+        # print("Move player in")
+        if not self.is_moving:
+            # print("im not moving")
             return
+        
 
         distance = self.player_speed * dt
-
+        
         while distance > 0:
+            # print("im inside loop")
+            # print(self.target_pixel_x)
+            # print(self.player_pixel_x)
             dx = self.target_pixel_x - self.player_pixel_x
             dy = self.target_pixel_y - self.player_pixel_y
+            remaining = abs(dx) + abs(dy)
 
-            remain_pixels = abs(dx) + abs(dy)
-
-            if remain_pixels <= 0:
-
-                old_position = player.position
-                requested_direction = player.requested_direction
+            # Pac-Man has reached the center of the current cell
+            if remaining < 0.001:
                 self.player_pixel_x = self.target_pixel_x
                 self.player_pixel_y = self.target_pixel_y
-
-                if player.requested_direction is not None:
+                # print("old_position", player.position)
+                old_position = player.position
+                previous_direction = player.current_direction
+                requested_direction = player.requested_direction
+                # print("before condition")
+                # Try the requested direction first
+                if requested_direction is not None:
+                    print("im iiiin")
                     self.game.handle_player_direction(requested_direction)
+                    print("REQUESTED:", requested_direction)
+                    print("GRID AFTER REQUEST:", player.position)
+                    print("CURRENT DIRECTION:", player.current_direction)
+                    print("MOVING:", self.is_moving)
+                # If it didn't move, continue in the previous direction
+                # print("new_position", player.position)
+                if (player.position == old_position
+                        and previous_direction is not None
+                        and previous_direction != requested_direction):
+                    self.game.handle_player_direction(previous_direction)
 
-                if old_position == player.position and self.has_started:
-                    self.game.handle_player_direction(player.current_direction)
-
-                if old_position == player.position:
+                # No available movement
+                if player.position == old_position:
                     self.is_moving = False
                     return
-                self.has_started = True
-                x, y = player.position
 
-                self.target_pixel_x = self.maze_x + x * self.cell_width
-                self.target_pixel_y = self.maze_y + y * self.cell_height
-                player.requested_direction = requested_direction
+                # Calculate the next visual target
+                col, row = player.position
+                self.target_pixel_x = self.maze_x + col * self.cell_width
+                self.target_pixel_y = self.maze_y + row * self.cell_height
+
                 continue
 
-            pixels_can_move = min(distance, remain_pixels)
+            # Move smoothly toward the target
+            pixels_to_move = min(distance, remaining)
 
             if dx != 0:
-                if dx > 0:
-                    self.player_pixel_x += pixels_can_move
-                else:
-                    self.player_pixel_x -= pixels_can_move
-
+                self.player_pixel_x += pixels_to_move * (1 if dx > 0 else -1)
             elif dy != 0:
-                if dy > 0:
-                    self.player_pixel_y += pixels_can_move
-                else:
-                    self.player_pixel_y -= pixels_can_move
-            distance -= pixels_can_move
+                self.player_pixel_y += pixels_to_move * (1 if dy > 0 else -1)
+
+            distance -= pixels_to_move
+        
 
     def move_ghosts(self, dt):
         ghosts = self.game.level_manager.current_level.ghosts
@@ -400,7 +515,33 @@ class GameUI:
                 visual["x"] += (dx / distance) * step
                 visual["y"] += (dy / distance) * step
         # print(self.ghosts_visual)
+
     
+    def reset_visual_pos(self, player, ghosts):
+        x, y = self.grid_to_screen(player.position)
+ 
+        self.player_pixel_x = x
+        self.player_pixel_y = y
+        self.target_pixel_x = x
+        # print(self.target_pixel_x)
+        
+        self.target_pixel_y = y
+        # print(self.target_pixel_y)
+
+    
+        for name, ghost in ghosts.items():
+            gx, gy = self.grid_to_screen(ghost.position)
+            self.ghosts_visual[name] = {
+                "x": gx,
+                "y": gy,
+                "target_x": gx,
+                "target_y": gy
+            }
+        
+        self.is_moving = False
+        self.has_started = False
+        # player.requested_direction = None
+
     def handle_events(self, events: list, player) -> bool:
         """Select direction based on event-key """
         running = True
@@ -419,7 +560,9 @@ class GameUI:
                     direction = Direction.W
                 if direction is not None:
                     player.requested_direction = direction
+                    # print(player.requested_direction)
                     self.is_moving = True
+                    # print("KEY PRESSED:", direction, "MOVING:", self.is_moving)
         return running
 
     def get_screen_dimension(self) -> tuple[int, int]:

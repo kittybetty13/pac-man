@@ -15,10 +15,16 @@ class Player:
         self.requested_direction: Direction | None = None
         self.current_direction = self.initial_direction
 
+    # def reset_player(self) -> None:
+    #     """ place Pac-Man at the starting tile after losing a life """
+    #     self.position = self.initial_position
+    #     self.current_direction = self.initial_direction
+    
     def reset_player(self) -> None:
         """ place Pac-Man at the starting tile after losing a life """
         self.position = self.initial_position
         self.current_direction = self.initial_direction
+        self.requested_direction = None
 
     def get_position(self) -> tuple[int, int]:
         """ expose the current grid position to Level and UI """
@@ -37,6 +43,7 @@ class Player:
                 current_x + self.requested_direction.value[0], current_y
                 + self.requested_direction.value[1]
             )
+            # print("inside Player class", self.position)
             self.current_direction = self.requested_direction
             return True
         return False

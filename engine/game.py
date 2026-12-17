@@ -26,6 +26,7 @@ class Game:
         self.frightened_duration: float = 8.0
         self.frightened_elapsed: float = 0
         self.game_state: GAMESTATE = GAMESTATE.PLAYING
+        self.life_lost: bool = False
 
     def start(self) -> None:
         """begin a new game session, initialize score/lives,
@@ -40,6 +41,7 @@ class Game:
         """ Forward a direction command to the current player """
         if self.level_manager.current_level is not None:
             # move player and get the score and type of collected pacgum
+            
             pacgum_type, score = self.level_manager.\
                     current_level.handle_player_direction(
                         direction)
@@ -69,6 +71,7 @@ class Game:
             self.handle_collisions()
 
     def handle_collisions(self):
+        import time
         # for ghost in self.level_manager.current_level.check_collisions():
         #     print(ghost.ghost_type, ghost.mode)
         collided_ghosts = self.level_manager.current_level.check_collisions()
@@ -77,12 +80,13 @@ class Game:
         if any(g.mode == GHOST_MODE.NORMAL for g in collided_ghosts):
             self.lives -= 1
             self.game_state = GAMESTATE.LOST_LIFE
+            
             self.level_manager.current_level.player.reset_player()
             self.frightened_mode = False
             self.frightened_elapsed = 0
             for ghost in collided_ghosts:
                 ghost.mode = GHOST_MODE.NORMAL
-                # ghost.position = ghost.corner
+                ghost.position = ghost.corner
         else:
             for ghost in collided_ghosts:
                 # if ghost.mode == GHOST_MODE.FRIGHTENED:

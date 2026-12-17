@@ -31,7 +31,7 @@ class Level:
         self.maze = self.maze_wrapper.get_maze()
         self.player: Player = Player(self.get_maze_center())
         self.ghosts_inteval = {
-            "blinky": 1,
+            "blinky": 0.4,
             "pinky": 1,
             "inky": 1,
             "clyde": 1
@@ -67,8 +67,10 @@ class Level:
         """ Forward player input to Player,
             Collect pacgums and return collected points
         """
+        
         self.player.requested_direction = direction
         current_player_position = self.player.position
+        # print(current_player_position)
         self.player.try_move(
             self.player.requested_direction, self.maze_wrapper)
         if self.player.position != current_player_position:
@@ -117,7 +119,7 @@ class Level:
         blinky_position = self.ghosts["blinky"].position
         for ghost in self.ghosts.values():
             ghost.update(self.player, blinky_position, dt)
-            print(ghost.ghost_type, ghost.mode)
+            # print(ghost.ghost_type, ghost.mode)
 
     def activate_frightened_mode(self) -> None:
         """ Activate frightened mode for all ghosts"""
@@ -138,7 +140,7 @@ class Level:
             if ghost.mode != GHOST_MODE.EATEN and
             self.player.position == ghost.position
         ]
-
+    
 
 class LevelManager:
     """ Only manages level progression """
