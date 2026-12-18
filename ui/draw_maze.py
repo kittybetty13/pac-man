@@ -80,8 +80,8 @@ class GameUI:
                 GameOverMenu(screen, width, height, self.game).draw_menu()
                 continue
             self.frightened_mode = self.game.frightened_mode
-            if not self.frightened_mode:
-                self.create_maze_once(maze, width, height)
+            
+            self.create_maze_once(maze, width, height)
             now = time.perf_counter()
             dt = now - last
             last = now
@@ -438,12 +438,10 @@ class GameUI:
                 requested_direction = player.requested_direction
 
                 if requested_direction is not None:
-                    print("request_direction:", requested_direction)
                     self.game.handle_player_direction(requested_direction)
 
 
                 if player.position == old_position:
-                    print("current_direction:", player.current_direction)
                     self.game.handle_player_direction(player.current_direction)
 
                 if player.position == old_position:
@@ -521,8 +519,15 @@ class GameUI:
         self.has_started = False
         player.requested_direction = None
 
-    def reset_eaten_ghost(self, ghost: Ghost):
-        corner = ghost.corner
+    def reset_eaten_ghost(self, ghost_corner, ghost_name):
+        corner = ghost_corner
+        x, y =  self.grid_to_screen(corner)
+        self.ghosts_visual[ghost_name] = {
+            "x": x,
+            "y": y,
+            "target_x": x,
+            "target_y": y
+        }
         print("corner: ", corner)
     def handle_events(self, events: list, player) -> bool:
         """Select direction based on event-key """
