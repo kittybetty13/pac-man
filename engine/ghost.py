@@ -88,8 +88,16 @@ class Ghost:
                 except ValueError:
                     return player.position
             return player.position
+        # elif self.mode == GHOST_MODE.FRIGHTENED:
+        #     self.get_random_opposite()
 
         return self.corner
+
+    def get_random_opposite_target(self, player: Player):
+        """ Return a random walkable cell from the diagonly opposite player 
+            region"""
+        pass
+
 
     def find_path(
             self, player: Player, blinky_position: tuple[int, int]
@@ -150,7 +158,8 @@ class Ghost:
                       ]
         self.move_timer += dt
         new_target = self.get_target(player, blinky_position)
-        if not self.path or new_target != self.current_target:
+        if not self.path or new_target != self.current_target or \
+                self.position == self.current_target:
             self.path = self.find_path(player, blinky_position)
 
         if self.move_timer >= self.move_interval and self.path:

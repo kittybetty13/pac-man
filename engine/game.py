@@ -92,3 +92,4 @@ class Game:
             elif ghost.mode == GHOST_MODE.EATEN:
                 ghost.mode = GHOST_MODE.NORMAL
                 ghost.position = ghost.corner
+                

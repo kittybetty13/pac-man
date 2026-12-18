@@ -467,6 +467,7 @@ class GameUI:
                 col, row = player.position
                 self.target_pixel_x = self.maze_x + col * self.cell_width
                 self.target_pixel_y = self.maze_y + row * self.cell_height
+                player.requested_direction = requested_direction
 
                 continue
 
