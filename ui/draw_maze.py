@@ -308,7 +308,6 @@ class GameUI:
                 if ghost.mode == GHOST_MODE.NORMAL or ghost.mode == GHOST_MODE.EATEN:
                     color = self.normal_img_surface.get_at((old_x, old_y)) 
                 if ghost.mode == GHOST_MODE.FRIGHTENED:
-                    # print("is there", self.frightened_mode)
                     color = self.frighten_img_surface.get_at((old_x, old_y))
                 # else:
                 #     pass
@@ -418,21 +417,14 @@ class GameUI:
     
     def move_player(self, player: Player, dt):
         
-        # print("NEXT FRAME:",
-        #     self.player_pixel_x, self.player_pixel_y,
-        #     self.target_pixel_x, self.target_pixel_y)
-        # print("Move player in")
         if not self.is_moving:
-            # print("im not moving")
             return
         
 
         distance = self.player_speed * dt
         
         while distance > 0:
-            # print("im inside loop")
-            # print(self.target_pixel_x)
-            # print(self.player_pixel_x)
+           
             dx = int(self.target_pixel_x - self.player_pixel_x)
             dy = int(self.target_pixel_y - self.player_pixel_y)
             remaining = abs(dx) + abs(dy)
@@ -441,38 +433,30 @@ class GameUI:
             if remaining < 0.001:
                 self.player_pixel_x = self.target_pixel_x
                 self.player_pixel_y = self.target_pixel_y
-                # print("old_position", player.position)
                 old_position = player.position
-                previous_direction = player.current_direction
-                requested_direction = player.requested_direction
-                # print("before condition")
-                # Try the requested direction first
-                if requested_direction is not None:
 
+                requested_direction = player.requested_direction
+
+                if requested_direction is not None:
+                    print("request_direction:", requested_direction)
                     self.game.handle_player_direction(requested_direction)
 
-                # If it didn't move, continue in the previous direction
 
-                if (player.position == old_position
-                        and previous_direction is not None
-                        and previous_direction != requested_direction):
-                    self.game.handle_player_direction(previous_direction)
+                if player.position == old_position:
+                    print("current_direction:", player.current_direction)
+                    self.game.handle_player_direction(player.current_direction)
 
-                # No available movement
                 if player.position == old_position:
                     self.is_moving = False
                     return
 
-                # Calculate the next visual target
                 col, row = player.position
                 self.target_pixel_x = self.maze_x + col * self.cell_width
                 self.target_pixel_y = self.maze_y + row * self.cell_height
-
+                player.requested_direction = requested_direction
                 continue
 
-            # Move smoothly toward the target
             pixels_to_move = min(distance, remaining)
-            # print("DX:", dx, "DY:", dy)
             if dx != 0:
                 self.player_pixel_x += pixels_to_move * (1 if dx > 0 else -1)
             elif dy != 0:
@@ -537,6 +521,9 @@ class GameUI:
         self.has_started = False
         player.requested_direction = None
 
+    def reset_eaten_ghost(self, ghost: Ghost):
+        corner = ghost.corner
+        print("corner: ", corner)
     def handle_events(self, events: list, player) -> bool:
         """Select direction based on event-key """
         running = True
@@ -555,9 +542,7 @@ class GameUI:
                     direction = Direction.W
                 if direction is not None:
                     player.requested_direction = direction
-                    # print(player.requested_direction)
                     self.is_moving = True
-                    # print("KEY PRESSED:", direction, "MOVING:", self.is_moving)
         return running
 
     def get_screen_dimension(self) -> tuple[int, int]:
