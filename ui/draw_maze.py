@@ -76,12 +76,11 @@ class GameUI:
         while running:
             if self.game.game_state == GAMESTATE.GAMEOVER:
                 running = False
-                print("gmae state: ", self.game.game_state)
                 GameOverMenu(screen, width, height, self.game).draw_menu()
                 continue
             self.frightened_mode = self.game.frightened_mode
-            if not self.frightened_mode:
-                self.create_maze_once(maze, width, height)
+            
+            self.create_maze_once(maze, width, height)
             now = time.perf_counter()
             dt = now - last
             last = now
@@ -309,8 +308,9 @@ class GameUI:
                 if ghost.mode == GHOST_MODE.FRIGHTENED:
                     color = self.frighten_img_surface.get_at((old_x, old_y))
                 if ghost.mode == GHOST_MODE.EATEN:
-                    self.reset_eaten_ghost(ghost)
-                    
+                    print("eaten_mode", ghost.ghost_type)
+                    corner = self.reset_eaten_ghost(ghost.corner, ghost.ghost_type)
+                    print(corner)
                 new_img.set_at((px, py), color)
 
         visual = self.ghosts_visual.get(ghost_name)
@@ -436,12 +436,10 @@ class GameUI:
                 requested_direction = player.requested_direction
 
                 if requested_direction is not None:
-                    print("request_direction:", requested_direction)
                     self.game.handle_player_direction(requested_direction)
 
 
                 if player.position == old_position:
-                    print("current_direction:", player.current_direction)
                     self.game.handle_player_direction(player.current_direction)
 
                 if player.position == old_position:
@@ -519,8 +517,15 @@ class GameUI:
         self.has_started = False
         player.requested_direction = None
 
-    def reset_eaten_ghost(self, ghost: Ghost):
-        corner = ghost.corner
+    def reset_eaten_ghost(self, ghost_corner, ghost_name):
+        corner = ghost_corner
+        x, y =  self.grid_to_screen(corner)
+        self.ghosts_visual[ghost_name] = {
+            "x": x,
+            "y": y,
+            "target_x": x,
+            "target_y": y
+        }
         print("corner: ", corner)
     def handle_events(self, events: list, player) -> bool:
         """Select direction based on event-key """
