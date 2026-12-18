@@ -24,7 +24,7 @@ class Ghost:
         """ Constructor """
         self.ghost_type = ghost_type
         self.corner = corner
-        self.direction: Direction | None = None
+        self.direction: Direction | None = Direction.N
         self.mode: str = mode
         self.respawn_timer: float = 0
         self.position: tuple[int, int] = corner
