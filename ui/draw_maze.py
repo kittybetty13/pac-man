@@ -309,9 +309,10 @@ class GameUI:
                     color = self.normal_img_surface.get_at((old_x, old_y)) 
                 if ghost.mode == GHOST_MODE.FRIGHTENED:
                     color = self.frighten_img_surface.get_at((old_x, old_y))
-                # else:
-                #     pass
-                    # print("no fri",self.frightened_mode)
+                if ghost.mode == GHOST_MODE.EATEN:
+                    
+                    print("ghost_mode",ghost.mode)
+                    self.reset_eaten_ghost(ghost.corner, ghost.ghost_type)
                     
                 new_img.set_at((px, py), color)
 
