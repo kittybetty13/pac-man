@@ -134,12 +134,12 @@ class Level:
 
     def check_collisions(self) -> list[Ghost]:
         """ Return a list of Normal/frightened ghosts colliding with player"""
+
         return [
             ghost for ghost in self.ghosts.values()
-            if ghost.mode != GHOST_MODE.EATEN and
-            self.player.position == ghost.position
+            if self.player.position == ghost.position
         ]
-    
+       
 
 class LevelManager:
     """ Only manages level progression """

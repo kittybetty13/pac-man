@@ -289,14 +289,15 @@ class GameUI:
             direction = "right"
         # print("im in draw", self.ghosts_img)
         # print("im in draw", self.frighten_ghosts_img)
-        if not self.frightened_mode:
             # print(f"im {ghost_name}: {self.ghosts_img[ghost_name]}")
-            sprite_x = self.ghosts_img[ghost_name][direction]["x"]
-            sprite_y = self.ghosts_img[ghost_name][direction]["y"]
-        elif self.frightened_mode:
+        if ghost.mode == GHOST_MODE.FRIGHTENED:
             # print(self.frighten_ghosts_img)
             sprite_x = self.frighten_ghosts_img[direction]["x"]
             sprite_y = self.frighten_ghosts_img[direction]["y"]
+        elif ghost.mode == GHOST_MODE.NORMAL:
+            sprite_x = self.ghosts_img[ghost_name][direction]["x"]
+            sprite_y = self.ghosts_img[ghost_name][direction]["y"]
+        
         
         for py in range(new_h):
             for px in range(new_w):

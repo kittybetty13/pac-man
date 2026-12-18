@@ -79,7 +79,10 @@ class Game:
         collided_ghosts = self.level_manager.current_level.check_collisions()
         if not collided_ghosts:
             return
+        for g in collided_ghosts:
+            print(g.ghost_type, g.mode)
         if any(g.mode == GHOST_MODE.NORMAL for g in collided_ghosts):
+            
             self.lives -= 1
             self.game_state = GAMESTATE.LOST_LIFE
             
@@ -91,7 +94,9 @@ class Game:
                 ghost.position = ghost.corner
         else:
             for ghost in collided_ghosts:
-                # if ghost.mode == GHOST_MODE.FRIGHTENED:
-                ghost.mode = GHOST_MODE.EATEN
-                self.score += self.config["points_per_ghost"]
-                ghost.mode = GHOST_MODE.NORMAL
+                if ghost.mode == GHOST_MODE.FRIGHTENED:
+                    # ghost.mode = GHOST_MODE.EATEN
+                    self.score += self.config["points_per_ghost"]
+                    
+                    ghost.position = ghost.corner
+                    ghost.mode = GHOST_MODE.NORMAL
