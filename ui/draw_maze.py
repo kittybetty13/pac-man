@@ -91,17 +91,18 @@ class GameUI:
             self.game.update(dt)
             
             if self.game.game_state == GAMESTATE.LOST_LIFE:
+                print("LOGICAL POSITION:", player.position)
+                print("CURRENT DIRECTION:", player.current_direction)
+                print("REQUESTED DIRECTION:", player.requested_direction)
+                print("VISUAL POSITION:", self.player_pixel_x, self.player_pixel_y)
+                print("TARGET POSITION:", self.target_pixel_x, self.target_pixel_y)
+                print("IS MOVING:", self.is_moving)
                 # print("i lost a life")
                 self.reset_visual_pos(player, self.ghostss)
                 # print("im reset")
             self.move_player(player, dt)
             # print("Player: ", player.position)
             
-            
-
-            
-                
-
             self.move_ghosts(dt)
 
             self.game.level_manager.current_level.collect_pagums()
@@ -435,8 +436,8 @@ class GameUI:
             # print("im inside loop")
             # print(self.target_pixel_x)
             # print(self.player_pixel_x)
-            dx = self.target_pixel_x - self.player_pixel_x
-            dy = self.target_pixel_y - self.player_pixel_y
+            dx = int(self.target_pixel_x - self.player_pixel_x)
+            dy = int(self.target_pixel_y - self.player_pixel_y)
             remaining = abs(dx) + abs(dy)
 
             # Pac-Man has reached the center of the current cell
@@ -450,12 +451,12 @@ class GameUI:
                 # print("before condition")
                 # Try the requested direction first
                 if requested_direction is not None:
-                    print("im iiiin")
+                    # print("im iiiin")
                     self.game.handle_player_direction(requested_direction)
-                    print("REQUESTED:", requested_direction)
-                    print("GRID AFTER REQUEST:", player.position)
-                    print("CURRENT DIRECTION:", player.current_direction)
-                    print("MOVING:", self.is_moving)
+                    # print("REQUESTED:", requested_direction)
+                    # print("GRID AFTER REQUEST:", player.position)
+                    # print("CURRENT DIRECTION:", player.current_direction)
+                    # print("MOVING:", self.is_moving)
                 # If it didn't move, continue in the previous direction
                 # print("new_position", player.position)
                 if (player.position == old_position
@@ -477,7 +478,7 @@ class GameUI:
 
             # Move smoothly toward the target
             pixels_to_move = min(distance, remaining)
-
+            print("DX:", dx, "DY:", dy)
             if dx != 0:
                 self.player_pixel_x += pixels_to_move * (1 if dx > 0 else -1)
             elif dy != 0:
@@ -540,7 +541,7 @@ class GameUI:
         
         self.is_moving = False
         self.has_started = False
-        # player.requested_direction = None
+        player.requested_direction = None
 
     def handle_events(self, events: list, player) -> bool:
         """Select direction based on event-key """
@@ -552,6 +553,12 @@ class GameUI:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_UP:
                     direction = Direction.N
+                    print("LOGICAL POSITION:", player.position)
+                    print("CURRENT DIRECTION:", player.current_direction)
+                    print("REQUESTED DIRECTION:", player.requested_direction)
+                    print("VISUAL POSITION:", self.player_pixel_x, self.player_pixel_y)
+                    print("TARGET POSITION:", self.target_pixel_x, self.target_pixel_y)
+                    print("IS MOVING:", self.is_moving)
                 if event.key == pygame.K_RIGHT:
                     direction = Direction.E
                 if event.key == pygame.K_DOWN:
