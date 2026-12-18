@@ -42,7 +42,7 @@ class GameUI:
         self.ghosts_visual = {}
         self.ghosts_speed = 420
         self.ghostss = self.game.level_manager.current_level.ghosts
-        self.mode: bool = self.game.frightened_mode
+        self.frightened_mode: bool = self.game.frightened_mode
         
         maze = self.game.level_manager.current_level.maze
 
@@ -69,13 +69,13 @@ class GameUI:
             running = False
             
         img_size = self.get_ghosts_imgs()
-        
-        self.prev_mode = self.mode
+        # print(self.ghosts_img)
+        # print(self.frighten_ghosts_img)
+        # new_img = self.get_fri_ghosts_imgs()
         while running:
-            self.mode = self.game.level_manager.current_level.ghosts.get("blinky").mode
-            if self.mode != self.prev_mode:
+            print(self.frightened_mode)
+            if not self.frightened_mode:
                  self.create_maze_once(maze, width, height)
-                 self.prev_mode = self.mode
             now = time.perf_counter()
             dt = now - last
             last = now
@@ -102,7 +102,8 @@ class GameUI:
                 # print("im reset")
             self.move_player(player, dt)
             # print("Player: ", player.position)
-            
+
+
             self.move_ghosts(dt)
 
             self.game.level_manager.current_level.collect_pagums()
@@ -126,7 +127,7 @@ class GameUI:
         if self.player_pixel_x is None:
             px, py = player.position
             self.player_pixel_x = self.maze_x + px * self.cell_width
-            print(self.player_pixel_x)
+            # print(self.player_pixel_x)
             self.player_pixel_y = self.maze_y + py * self.cell_height
 
             self.target_pixel_x = self.player_pixel_x
@@ -157,7 +158,7 @@ class GameUI:
         wall_color = (0, 128, 255)
         wall_color = (0, 128, 255)
         PATTERN_COLOR = (255, 102, 255)
-        if self.mode == GHOST_MODE.FRIGHTENED:
+        if self.frightened_mode:
             wall_color = (25, 22, 184)
             PATTERN_COLOR = (25, 22, 184)
             
@@ -246,7 +247,7 @@ class GameUI:
     def draw_pacgums(self, screen: pygame.Surface):
         pacgums_tiles = self.normal_pacgums
         pacgums_color = (255, 0, 255)
-        if self.mode == GHOST_MODE.FRIGHTENED:
+        if self.frightened_mode:
             pacgums_color = (25, 22, 184)
 
         for pos in pacgums_tiles:
@@ -276,6 +277,7 @@ class GameUI:
                     screen.set_at((px, py), pacgums_color)
 
     def draw_ghost(self, screen, ghost_name):
+        # print("current_mode ", self.frightened_mode)
         ghost = self.game.level_manager.current_level.ghosts.get(ghost_name)
 
 
@@ -283,15 +285,32 @@ class GameUI:
         new_h = int(self.cell_height * 0.9)
 
         new_img = pygame.Surface((new_w, new_h), pygame.SRCALPHA)
-        sprite_x = self.ghosts_img[ghost_name]["x"]
-        sprite_y = self.ghosts_img[ghost_name]["y"]
+        direction = "up"
+        if ghost.direction == Direction.N:
+            direction = "up"
+        if ghost.direction == Direction.S:
+            direction = "down"
+        if ghost.direction == Direction.W:
+            direction = "left"
+        if ghost.direction == Direction.E:
+            direction = "right"
+        # print("im in draw", self.ghosts_img)
+        # print("im in draw", self.frighten_ghosts_img)
+        if not self.frightened_mode:
+            # print(f"im {ghost_name}: {self.ghosts_img[ghost_name]}")
+            sprite_x = self.ghosts_img[ghost_name][direction]["x"]
+            sprite_y = self.ghosts_img[ghost_name][direction]["y"]
+        elif self.frightened_mode:
+            # print(self.frightened_mode)
+            sprite_x = self.frighten_ghosts_img[direction]["x"]
+            sprite_y = self.frighten_ghosts_img[direction]["y"]
         
         for py in range(new_h):
             for px in range(new_w):
                 old_x = int(px * (256 / new_w)) + sprite_x
                 old_y = int(py * (256 / new_h)) + sprite_y
-
-                color = self.img_surface.get_at((old_x, old_y))
+                # print(old_x, old_y)
+                color = self.img_surface.get_at((old_x, old_y)) 
                 new_img.set_at((px, py), color)
 
             
@@ -313,22 +332,74 @@ class GameUI:
    
     def get_ghosts_imgs(self):
         ghost = self.game.level_manager.current_level.ghosts
-        
-        ghost_img = "imgs/girly_ghosts.png"
-        self.img_surface = pygame.image.load(ghost_img)
-        # print("Image dimensions:", self.img_surface.get_size())
-        img_size = self.img_surface.get_size()
-        self.ghosts = {
-            "blinky": [(0, 0), (256, 0), (512, 0), (768,0)],
-            "pinky": [(0, 256), (256, 256), (512, 256), (768,256)],
-            "inky": [(0, 512), (256, 512), (512, 512), (768,512)],
-            "clyde": [(0, 768), (256, 768), (512, 768), (768,768)],
-        }
+        img_size = None
         self.ghosts_img = {}
-        for name, ghost in ghost.items():
-            sprite_x, sprite_y = self.ghosts[name][0]
-            self.ghosts_img[name] = {"x": sprite_x, "y": sprite_y}
+        self.frighten_ghosts_img = {}
+        # print(self.frightened_mode)
+        if not self.frightened_mode:
+            # print("im in normal mode in get ghosts")
+            ghost_img = "imgs/girly_ghosts.png"
+            self.img_surface = pygame.image.load(ghost_img)
+        # print("Image dimensions:", self.img_surface.get_size())
+            img_size = self.img_surface.get_size()
+            self.ghosts = {
+                "blinky": [(0, 0), (256, 0), (512, 0), (768,0)],
+                "pinky": [(0, 256), (256, 256), (512, 256), (768,256)],
+                "inky": [(0, 512), (256, 512), (512, 512), (768,512)],
+                "clyde": [(0, 768), (256, 768), (512, 768), (768,768)],
+            }
+            for name, ghost in ghost.items():
+                # print(name)
+                up_sprite_x, up_sprite_y = self.ghosts[name][0]
+                down_sprite_x, down_sprite_y = self.ghosts[name][1]
+                left_sprite_x, left_sprite_y = self.ghosts[name][2]
+                right_sprite_x, right_sprite_y = self.ghosts[name][3]
+                
+                self.ghosts_img[name] = {
+                    "up": {"x": up_sprite_x, "y": up_sprite_y},
+                    "down": {"x": down_sprite_x, "y": down_sprite_y},
+                    "left": {"x": left_sprite_x, "y": left_sprite_y},
+                    "right": {"x": right_sprite_x, "y": right_sprite_y},
+                    }
+                # print("im normal", self.ghosts_img)
+        else:
+            ghost_img = "imgs/new_frightened.png"
+            self.img_surface = pygame.image.load(ghost_img)
+            # print("Image dimensions:", self.img_surface.get_size())
+            img_size = self.img_surface.get_size()
+    
+            frighten_ghosts = [(0, 0), (256, 0), (512, 0), (768,0)]
+            up_sprite_x, up_sprite_y = frighten_ghosts[0]
+            down_sprite_x, down_sprite_y = frighten_ghosts[1]
+            left_sprite_x, left_sprite_y = frighten_ghosts[2]
+            right_sprite_x, right_sprite_y = frighten_ghosts[3]
+            
+            self.frighten_ghosts_img= {
+                "up": {"x": up_sprite_x, "y": up_sprite_y},
+                "down": {"x": down_sprite_x, "y": down_sprite_y},
+                "left": {"x": left_sprite_x, "y": left_sprite_y},
+                "right": {"x": right_sprite_x, "y": right_sprite_y},
+            }
+            # print("im frightened", self.frighten_ghosts_img)
+        # print(self.ghosts_img)
         return img_size
+    
+    def get_fri_ghosts_imgs(self):
+        # ghost = self.game.level_manager.current_level.ghosts
+        
+        
+        print(self.frighten_ghosts_img)
+        # self.frighten_ghosts = {
+        #     "blinky": [(0, 0), (256, 0), (512, 0), (768,0)],
+        #     "pinky": [(0, 0), (256, 0), (512, 0), (768,0)],
+        #     "inky": [(0, 0), (256, 0), (512, 0), (768,0)],
+        #     "clyde": [(0, 0), (256, 0), (512, 0), (768,0)],
+        # }
+        # self.ghosts_img = {}
+        # for name, ghost in ghost.items():
+        #     sprite_x, sprite_y = self.ghosts[name][0]
+        #     self.ghosts_img[name] = {"x": sprite_x, "y": sprite_y}
+        # return img_size
 
     def get_load_pacman_imgs(self):
         self.player_imgs = {}
@@ -359,66 +430,10 @@ class GameUI:
                     new_img.set_at((px, py), color)
 
             self.player_imgs[direction] = new_img
-            
-    # def move_player(self, player, dt):
-    #     if self.is_moving is False:
-    #         return
 
-    #     distance = self.player_speed * dt
-
-    #     while distance > 0:
-    #         dx = self.target_pixel_x - self.player_pixel_x
-    #         dy = self.target_pixel_y - self.player_pixel_y
-
-    #         remain_pixels = abs(dx) + abs(dy)
-
-    #         if remain_pixels <= 0:
-
-    #             old_position = player.position
-    #             requested_direction = player.requested_direction
-    #             self.player_pixel_x = self.target_pixel_x
-    #             self.player_pixel_y = self.target_pixel_y
-
-    #             if player.requested_direction is not None:
-    #                 self.game.handle_player_direction(requested_direction)
-
-    #             if old_position == player.position and self.has_started:
-    #                 self.game.handle_player_direction(player.current_direction)
-
-    #             if old_position == player.position:
-    #                 if not self.has_started:
-    #                     self.is_moving = False
-    #                     return
-
-    #                 self.game.handle_player_direction(player.current_direction)
-
-    #                 if old_position == player.position:
-    #                     self.is_moving = False
-    #                     return
-    #             self.has_started = True
-    #             x, y = player.position
-
-    #             self.target_pixel_x = self.maze_x + x * self.cell_width
-    #             self.target_pixel_y = self.maze_y + y * self.cell_height
-    #             player.requested_direction = requested_direction
-    #             continue
-
-    #         pixels_can_move = min(distance, remain_pixels)
-
-    #         if dx != 0:
-    #             if dx > 0:
-    #                 self.player_pixel_x += pixels_can_move
-    #             else:
-    #                 self.player_pixel_x -= pixels_can_move
-
-    #         elif dy != 0:
-    #             if dy > 0:
-    #                 self.player_pixel_y += pixels_can_move
-    #             else:
-    #                 self.player_pixel_y -= pixels_can_move
-    #         distance -= pixels_can_move
     
-        
+    
+    
     def move_player(self, player: Player, dt):
         
         # print("NEXT FRAME:",
@@ -451,14 +466,11 @@ class GameUI:
                 # print("before condition")
                 # Try the requested direction first
                 if requested_direction is not None:
-                    # print("im iiiin")
+
                     self.game.handle_player_direction(requested_direction)
-                    # print("REQUESTED:", requested_direction)
-                    # print("GRID AFTER REQUEST:", player.position)
-                    # print("CURRENT DIRECTION:", player.current_direction)
-                    # print("MOVING:", self.is_moving)
+
                 # If it didn't move, continue in the previous direction
-                # print("new_position", player.position)
+
                 if (player.position == old_position
                         and previous_direction is not None
                         and previous_direction != requested_direction):
@@ -517,7 +529,7 @@ class GameUI:
                 visual["y"] += (dy / distance) * step
         # print(self.ghosts_visual)
 
-    
+
     def reset_visual_pos(self, player, ghosts):
         x, y = self.grid_to_screen(player.position)
  
