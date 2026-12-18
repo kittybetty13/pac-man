@@ -38,6 +38,7 @@ class Ghost:
             self, player: Player, blinky_position: tuple[int, int]
             ) -> tuple[int, int]:
         """ calculate the target based on the ghost's personality """
+
         if self.mode == GHOST_MODE.NORMAL:
             if self.ghost_type == "blinky":
                 # chase the player directly

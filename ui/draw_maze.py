@@ -51,7 +51,7 @@ class GameUI:
         running = True
         player = self.game.level_manager.current_level.player
         width, height = self.get_screen_dimension()
-        print("sizes",width, height)
+        # print("sizes",width, height)
         screen = pygame.display.set_mode((width, height))
         self.create_maze_once(maze, width, height)
         self.get_load_pacman_imgs()
@@ -76,7 +76,7 @@ class GameUI:
         while running:
             if self.game.game_state == GAMESTATE.GAMEOVER:
                 running = False
-                print("gmae state: ", self.game.game_state)
+                # print("gmae state: ", self.game.game_state)
                 GameOverMenu(screen, width, height, self.game).draw_menu()
                 continue
             self.frightened_mode = self.game.frightened_mode
@@ -293,7 +293,7 @@ class GameUI:
             direction = "left"
         if ghost.direction == Direction.E:
             direction = "right"
-        print("game_state: ", self.frightened_mode)
+        # print("game_state: ", self.frightened_mode)
         if self.frightened_mode == False:
             sprite_x = self.ghosts_img[ghost_name][direction]["x"]
             sprite_y = self.ghosts_img[ghost_name][direction]["y"]
@@ -305,13 +305,13 @@ class GameUI:
             for px in range(new_w):
                 old_x = int(px * (256 / new_w)) + sprite_x
                 old_y = int(py * (256 / new_h)) + sprite_y
-                if ghost.mode == GHOST_MODE.NORMAL:
+                if ghost.mode == GHOST_MODE.NORMAL or ghost.mode == GHOST_MODE.EATEN:
                     color = self.normal_img_surface.get_at((old_x, old_y)) 
                 if ghost.mode == GHOST_MODE.FRIGHTENED:
                     # print("is there", self.frightened_mode)
                     color = self.frighten_img_surface.get_at((old_x, old_y))
-                else:
-                    pass
+                # else:
+                #     pass
                     # print("no fri",self.frightened_mode)
                     
                 new_img.set_at((px, py), color)
@@ -481,7 +481,7 @@ class GameUI:
             distance -= pixels_to_move
         
 
-    def move_ghosts(self, dt):
+    def  move_ghosts(self, dt):
         ghosts = self.game.level_manager.current_level.ghosts
         for name, ghost in ghosts.items():
             target_ghost_x, target_ghost_y = self.grid_to_screen(ghost.position)

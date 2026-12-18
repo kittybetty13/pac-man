@@ -56,7 +56,7 @@ class Game:
                 self.frightened_elapsed = 0
 
     def update(self, dt) -> None:
-        print("engine", self.frightened_mode)
+        # print("engine", self.frightened_mode)
         
         if self.lives <= 0:
             self.game_state = GAMESTATE.GAMEOVER
@@ -81,22 +81,14 @@ class Game:
         collided_ghosts = self.level_manager.current_level.check_collisions()
         if not collided_ghosts:
             return
-        for g in collided_ghosts:
-            print(g.ghost_type, g.mode)
-        if any(g.mode == GHOST_MODE.NORMAL for g in collided_ghosts):
-            
-            self.lives -= 1
-            self.game_state = GAMESTATE.LOST_LIFE
-            
-            self.level_manager.current_level.player.reset_player()
-            # self.frightened_mode = False
-            self.frightened_elapsed = 0
-            for ghost in collided_ghosts:
-                ghost.mode = GHOST_MODE.NORMAL
-                ghost.position = ghost.corner
-        else:
-            for ghost in collided_ghosts:
-                # if ghost.mode == GHOST_MODE.FRIGHTENED:
+        for ghost in collided_ghosts:
+            if ghost.mode == GHOST_MODE.FRIGHTENED:
                 ghost.mode = GHOST_MODE.EATEN
                 self.score += self.config["points_per_ghost"]
+            elif ghost.mode == GHOST_MODE.NORMAL:
+                self.lives -= 1
+                self.game_state = GAMESTATE.LOST_LIFE
+                self.level_manager.current_level.player.reset_player()
+            elif ghost.mode == GHOST_MODE.EATEN:
                 ghost.mode = GHOST_MODE.NORMAL
+                ghost.position = ghost.corner
