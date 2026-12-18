@@ -44,6 +44,7 @@ class GameUI:
         self.ghostss = self.game.level_manager.current_level.ghosts
         self.frightened_mode: bool = self.game.frightened_mode
         
+        
         maze = self.game.level_manager.current_level.maze
 
         running = True
@@ -67,15 +68,12 @@ class GameUI:
         # print("game_state", game_state)
         if game_state == "exit":
             running = False
-            
-        img_size = self.get_ghosts_imgs()
-        # print(self.ghosts_img)
-        # print(self.frighten_ghosts_img)
-        # new_img = self.get_fri_ghosts_imgs()
+
         while running:
-            print(self.frightened_mode)
+            self.frightened_mode = self.game.frightened_mode
+            img_size = self.get_ghosts_imgs()
             if not self.frightened_mode:
-                 self.create_maze_once(maze, width, height)
+                self.create_maze_once(maze, width, height)
             now = time.perf_counter()
             dt = now - last
             last = now
@@ -91,12 +89,7 @@ class GameUI:
             self.game.update(dt)
             
             if self.game.game_state == GAMESTATE.LOST_LIFE:
-                print("LOGICAL POSITION:", player.position)
-                print("CURRENT DIRECTION:", player.current_direction)
-                print("REQUESTED DIRECTION:", player.requested_direction)
-                print("VISUAL POSITION:", self.player_pixel_x, self.player_pixel_y)
-                print("TARGET POSITION:", self.target_pixel_x, self.target_pixel_y)
-                print("IS MOVING:", self.is_moving)
+
                 # print("i lost a life")
                 self.reset_visual_pos(player, self.ghostss)
                 # print("im reset")
@@ -301,7 +294,7 @@ class GameUI:
             sprite_x = self.ghosts_img[ghost_name][direction]["x"]
             sprite_y = self.ghosts_img[ghost_name][direction]["y"]
         elif self.frightened_mode:
-            # print(self.frightened_mode)
+            # print(self.frighten_ghosts_img)
             sprite_x = self.frighten_ghosts_img[direction]["x"]
             sprite_y = self.frighten_ghosts_img[direction]["y"]
         
@@ -313,7 +306,6 @@ class GameUI:
                 color = self.img_surface.get_at((old_x, old_y)) 
                 new_img.set_at((px, py), color)
 
-            
         visual = self.ghosts_visual.get(ghost_name)
         if visual is None:
             target_ghost_x, target_ghost_y = self.grid_to_screen(ghost.position)
@@ -367,14 +359,14 @@ class GameUI:
             self.img_surface = pygame.image.load(ghost_img)
             # print("Image dimensions:", self.img_surface.get_size())
             img_size = self.img_surface.get_size()
-    
-            frighten_ghosts = [(0, 0), (256, 0), (512, 0), (768,0)]
+
+            frighten_ghosts = [(0, 0), (256, 0), (512, 0), (768, 0)]
             up_sprite_x, up_sprite_y = frighten_ghosts[0]
             down_sprite_x, down_sprite_y = frighten_ghosts[1]
             left_sprite_x, left_sprite_y = frighten_ghosts[2]
             right_sprite_x, right_sprite_y = frighten_ghosts[3]
-            
-            self.frighten_ghosts_img= {
+
+            self.frighten_ghosts_img = {
                 "up": {"x": up_sprite_x, "y": up_sprite_y},
                 "down": {"x": down_sprite_x, "y": down_sprite_y},
                 "left": {"x": left_sprite_x, "y": left_sprite_y},
@@ -490,7 +482,7 @@ class GameUI:
 
             # Move smoothly toward the target
             pixels_to_move = min(distance, remaining)
-            print("DX:", dx, "DY:", dy)
+            # print("DX:", dx, "DY:", dy)
             if dx != 0:
                 self.player_pixel_x += pixels_to_move * (1 if dx > 0 else -1)
             elif dy != 0:
@@ -565,12 +557,6 @@ class GameUI:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_UP:
                     direction = Direction.N
-                    print("LOGICAL POSITION:", player.position)
-                    print("CURRENT DIRECTION:", player.current_direction)
-                    print("REQUESTED DIRECTION:", player.requested_direction)
-                    print("VISUAL POSITION:", self.player_pixel_x, self.player_pixel_y)
-                    print("TARGET POSITION:", self.target_pixel_x, self.target_pixel_y)
-                    print("IS MOVING:", self.is_moving)
                 if event.key == pygame.K_RIGHT:
                     direction = Direction.E
                 if event.key == pygame.K_DOWN:

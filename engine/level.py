@@ -128,7 +128,6 @@ class Level:
 
     def deactivate_frightened_mode(self) -> None:
         """ Deactivate Frightened mode for frightened ghost back to normal"""
-        self.ghosts["blinky"].mode = GHOST_MODE.EATEN
         for ghost in self.ghosts.values():
             if ghost.mode == GHOST_MODE.FRIGHTENED:
                 ghost.mode = GHOST_MODE.NORMAL

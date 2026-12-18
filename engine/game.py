@@ -45,9 +45,12 @@ class Game:
             pacgum_type, score = self.level_manager.\
                     current_level.handle_player_direction(
                         direction)
+            # print(pacgum_type)
             self.score += score
             if pacgum_type == "super_pacgum":
+                
                 self.frightened_mode = True
+                # print(self.frightened_mode)
                 # set frightened timer
                 self.level_manager.current_level.activate_frightened_mode()
                 self.frightened_elapsed = 0
@@ -65,13 +68,12 @@ class Game:
             if self.frightened_mode:
                 self.frightened_elapsed += dt
                 if self.frightened_elapsed >= self.frightened_duration:
-                    self.frightened_mode = False
+                    # self.frightened_mode = False
                     self.level_manager.current_level.\
                         deactivate_frightened_mode()
             self.handle_collisions()
 
     def handle_collisions(self):
-        import time
         # for ghost in self.level_manager.current_level.check_collisions():
         #     print(ghost.ghost_type, ghost.mode)
         collided_ghosts = self.level_manager.current_level.check_collisions()
