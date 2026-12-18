@@ -55,9 +55,7 @@ class Game:
                 self.level_manager.current_level.activate_frightened_mode()
                 self.frightened_elapsed = 0
 
-    def update(self, dt) -> None:
-        print("engine", self.frightened_mode)
-        
+    def update(self, dt) -> None:        
         if self.lives <= 0:
             self.game_state = GAMESTATE.GAMEOVER
             return
