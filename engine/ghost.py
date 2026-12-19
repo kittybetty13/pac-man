@@ -120,21 +120,21 @@ class Ghost:
                       Direction.S
                       ]
         queue: deque = deque()
-        visited_tiles = []
+        # visited_tiles = []
         queue.append(start)
         parent_child: dict[tuple[int, int],
                            tuple[int, int] | None] = {start: None}
 
         while queue:
             current = queue.popleft()
-            visited_tiles.append(current)
+            # visited_tiles.append(current)
             x, y = current
             for direction in directions:
                 if self.maze_wrapper.can_move(x, y, direction):
                     neighbour = (
                         x + direction.value[0], y + direction.value[1])
 
-                    if neighbour not in visited_tiles:
+                    if neighbour not in parent_child:
                         queue.append(neighbour)
                         parent_child[neighbour] = current
             if current == target:

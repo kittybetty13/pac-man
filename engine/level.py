@@ -120,6 +120,7 @@ class Level:
         for ghost in self.ghosts.values():
             ghost.update(self.player, blinky_position, dt)
             # print(ghost.ghost_type, ghost.mode)
+    
 
     def activate_frightened_mode(self) -> None:
         """ Activate frightened mode for all ghosts"""

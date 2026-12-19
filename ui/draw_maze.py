@@ -19,10 +19,6 @@ class GameUI:
 
     def __init__(self, game: Game) -> None:
         self.game = game
-
-    def run_game(self) -> None:
-        """Run game interface with opening window"""
-        pygame.init()
         self.game.start()
         self.player_pixel_x = None
         self.player_pixel_y = None
@@ -36,52 +32,57 @@ class GameUI:
         self.maze_y = None
         self.is_moving = False
         self.has_started = False
-        self.player_speed = 250
+        self.player_speed = 300
         self.pacgums = self.game.level_manager.current_level.pacgums_positions
         self.super_pacgums = self.pacgums.get("super_pacgums_tiles")
         self.normal_pacgums = self.pacgums.get("pacgums_tiles")
         self.ghosts_visual = {}
-        self.ghosts_speed = 420
+        self.ghosts_speed = 500
         self.ghostss = self.game.level_manager.current_level.ghosts
         self.frightened_mode: bool = self.game.frightened_mode
+        self.last_frightened_mode: bool =  self.game.frightened_mode
         
-        
-        maze = self.game.level_manager.current_level.maze
 
-        running = True
+    def run_game(self) -> None:
+        """Run game interface with opening window"""
+        pygame.init()
+        maze = self.game.level_manager.current_level.maze
         player = self.game.level_manager.current_level.player
         width, height = self.get_screen_dimension()
-        # print("sizes",width, height)
         screen = pygame.display.set_mode((width, height))
+        
+        self.get_maze_dimensions(maze, width, height)
         self.create_maze_once(maze, width, height)
         self.get_load_pacman_imgs()
+        self.hud = DrawHud(screen, width, height, self.game)
+        
+        running = True
         pygame.display.set_caption("PACMAN")
 
-        self.hud = DrawHud(screen, width, height, self.game)
-        self.menu = DrawMenu(screen, width, height, self.game)
+        # self.menu = DrawMenu(screen, width, height, self.game)
 
         fps = 60
         frame_time = 1.0 / fps
 
         last = time.perf_counter()
 
-        self.menu.draw_menu()
-        game_state = self.menu.game_state
+        # self.menu.draw_menu()
+        # game_state = self.menu.game_state
         # print("game_state", game_state)
-        if game_state == "exit":
-            running = False
+        # if game_state == "exit":
+        #     running = False
         self.get_ghosts_imgs()
         self.get_fri_ghosts_imgs()
     
         while running:
             if self.game.game_state == GAMESTATE.GAMEOVER:
                 running = False
-                # print("gmae state: ", self.game.game_state)
                 GameOverMenu(screen, width, height, self.game).draw_menu()
                 continue
             self.frightened_mode = self.game.frightened_mode
-            
-            self.create_maze_once(maze, width, height)
+            if self.frightened_mode != self.last_frightened_mode:
+                self.create_maze_once(maze, width, height)
+            self.last_frightened_mode = self.frightened_mode 
             now = time.perf_counter()
             dt = now - last
             last = now
@@ -91,18 +92,13 @@ class GameUI:
             self.hud.draw_hud()
             pygame.display.flip()
 
-            # old_lives = self.game.lives
-            # print(self.game.game_state)
-            
+            self.check_collision(player, self.ghostss)
             self.game.update(dt)
             
             if self.game.game_state == GAMESTATE.LOST_LIFE:
-
-                # print("i lost a life")
                 self.reset_visual_pos(player, self.ghostss)
-                # print("im reset")
+
             self.move_player(player, dt)
-            # print("Player: ", player.position)
 
 
             self.move_ghosts(dt)
@@ -124,11 +120,9 @@ class GameUI:
     def draw(self, screen, player):
         
         screen.blit(self.maze_surface, (0, 0))
-
         if self.player_pixel_x is None:
             px, py = player.position
             self.player_pixel_x = self.maze_x + px * self.cell_width
-            # print(self.player_pixel_x)
             self.player_pixel_y = self.maze_y + py * self.cell_height
 
             self.target_pixel_x = self.player_pixel_x
@@ -144,47 +138,26 @@ class GameUI:
 
     def create_maze_once(self, maze, width, height):
         self.maze_surface = pygame.Surface((width, height))
-        self.draw_maze(self.maze_surface, maze, width, height)
+        self.draw_maze(self.maze_surface, maze)
 
     def draw_maze(
         self,
         screen: pygame.Surface,
         maze: list[list[int]],
-        WIDTH: int,
-        HEIGHT: int
     ) -> tuple[int, int]:
         """Display maze on window"""
 
         background = (0, 0, 0)
         wall_color = (0, 128, 255)
         PATTERN_COLOR = (255, 102, 255)
+        print("game_state",self.frightened_mode)
         if self.frightened_mode:
+            print("fri")
             wall_color = (25, 22, 184)
             PATTERN_COLOR = (25, 22, 184)
-            
-
-
-        TOP_MARGIN = 150
-        BOTTOM_MARGIN = 60
-        SIDES_MARGIN = 20
+        screen.fill(background)
         ROWS = len(maze)
         COLS = len(maze[0])
-
-        screen.fill(background)
-        available_width = WIDTH - SIDES_MARGIN * 2
-        available_height = HEIGHT - TOP_MARGIN - BOTTOM_MARGIN
-
-        self.cell_height = min(
-            available_height / ROWS,
-            available_width / COLS
-        )*0.95
-        self.cell_width = self.cell_height
-
-        self.maze_width = self.cell_width * COLS
-        self.maze_height = self.cell_height * ROWS
-
-        self.maze_x = SIDES_MARGIN + (available_width - self.maze_width) / 2
-        self.maze_y = TOP_MARGIN + (available_height - self.maze_height) / 2
 
         for y in range(ROWS):
             for x in range(COLS):
@@ -218,7 +191,7 @@ class GameUI:
                     for py in range(
                             pixel_y, pixel_y + int(self.cell_height) + 1):
                         screen.set_at((pixel_x, py), wall_color)
-
+        
     def draw_player(self, player, screen):
         imgs_path = "imgs/"
 
@@ -309,9 +282,8 @@ class GameUI:
                     color = self.normal_img_surface.get_at((old_x, old_y)) 
                 if ghost.mode == GHOST_MODE.FRIGHTENED:
                     color = self.frighten_img_surface.get_at((old_x, old_y))
-                if ghost.mode == GHOST_MODE.EATEN:
+                if ghost.mode == GHOST_MODE.EATEN and not self.frightened_mode:
                     
-                    print("ghost_mode",ghost.mode)
                     self.reset_eaten_ghost(ghost.corner, ghost.ghost_type)
                     
                 new_img.set_at((px, py), color)
@@ -415,6 +387,24 @@ class GameUI:
 
     
     
+    def get_maze_dimensions(self, maze, WIDTH, HEIGHT):
+        TOP_MARGIN = 90
+        BOTTOM_MARGIN = 0
+        SIDES_MARGIN = 0
+        ROWS = len(maze)
+        COLS = len(maze[0])
+
+        available_width = WIDTH - SIDES_MARGIN * 2
+        available_height = HEIGHT - TOP_MARGIN - BOTTOM_MARGIN
+        # size = max(available_width, available_height)
+        self.cell_height = (available_height // ROWS) * 0.85
+        self.cell_width = (available_width // COLS) * 0.85
+
+        self.maze_width = self.cell_width * COLS
+        self.maze_height = self.cell_height * ROWS
+
+        self.maze_x = SIDES_MARGIN + (available_width - self.maze_width) / 2
+        self.maze_y = TOP_MARGIN + (available_height - self.maze_height) / 2
     
     def move_player(self, player: Player, dt):
         
@@ -462,7 +452,6 @@ class GameUI:
                 self.player_pixel_y += pixels_to_move * (1 if dy > 0 else -1)
 
             distance -= pixels_to_move
-        
 
     def  move_ghosts(self, dt):
         ghosts = self.game.level_manager.current_level.ghosts
@@ -494,19 +483,16 @@ class GameUI:
                 visual["y"] += (dy / distance) * step
         # print(self.ghosts_visual)
 
-
     def reset_visual_pos(self, player, ghosts):
+        self.game.collided_ghosts = []
         x, y = self.grid_to_screen(player.position)
  
         self.player_pixel_x = x
         self.player_pixel_y = y
         self.target_pixel_x = x
-        # print(self.target_pixel_x)
         
         self.target_pixel_y = y
-        # print(self.target_pixel_y)
 
-    
         for name, ghost in ghosts.items():
             gx, gy = self.grid_to_screen(ghost.position)
             self.ghosts_visual[name] = {
@@ -528,8 +514,7 @@ class GameUI:
             "y": y,
             "target_x": x,
             "target_y": y
-        }
-        print("corner: ", corner)
+        }    
     def handle_events(self, events: list, player) -> bool:
         """Select direction based on event-key """
         running = True
@@ -559,6 +544,19 @@ class GameUI:
 
     def grid_to_screen(self, position):
         x, y = position
+        
         pixel_x = int(self.maze_x + x * self.cell_width)
         pixel_y = int(self.maze_y + y * self.cell_height)
         return (pixel_x, pixel_y)
+    
+    def check_collision(self, player, ghosts):
+        x, y = self.grid_to_screen(player.position)
+        player_pos_pixel = (x, y)
+        for ghost in ghosts.values():
+            ghost_x, ghost_y = self.grid_to_screen(ghost.position)
+            ghost_pos_pixel = (ghost_x, ghost_y)
+            if player_pos_pixel == ghost_pos_pixel:
+                print("collision")
+                self.reset_visual_pos(player, ghosts)
+                self.game.collided_ghosts.append(ghost)
+        

@@ -23,10 +23,11 @@ class Game:
         self.lives = config["lives"]
         self.level_manager = LevelManager(config)
         self.frightened_mode: bool = False
-        self.frightened_duration: float = 8.0
+        self.frightened_duration: float = 20.0
         self.frightened_elapsed: float = 0
         self.game_state: GAMESTATE = GAMESTATE.PLAYING
         self.life_lost: bool = False
+        self.collided_ghosts = []
 
     def start(self) -> None:
         """begin a new game session, initialize score/lives,
@@ -76,19 +77,24 @@ class Game:
             self.handle_collisions()
 
     def handle_collisions(self):
+        from ui.draw_maze import GameUI
         # for ghost in self.level_manager.current_level.check_collisions():
         #     print(ghost.ghost_type, ghost.mode)
+        
         collided_ghosts = self.level_manager.current_level.check_collisions()
-        if not collided_ghosts:
+        # print(self.collided_ghosts)
+        if not self.collided_ghosts:
             return
-        for ghost in collided_ghosts:
+        for ghost in self.collided_ghosts:
             if ghost.mode == GHOST_MODE.FRIGHTENED:
+                
                 ghost.mode = GHOST_MODE.EATEN
                 self.score += self.config["points_per_ghost"]
             elif ghost.mode == GHOST_MODE.NORMAL:
                 self.lives -= 1
                 self.game_state = GAMESTATE.LOST_LIFE
                 self.level_manager.current_level.player.reset_player()
+                ghost.position = ghost.corner
             elif ghost.mode == GHOST_MODE.EATEN:
                 ghost.mode = GHOST_MODE.NORMAL
                 ghost.position = ghost.corner
