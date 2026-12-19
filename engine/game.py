@@ -96,6 +96,6 @@ class Game:
                 self.level_manager.current_level.player.reset_player()
                 ghost.position = ghost.corner
             elif ghost.mode == GHOST_MODE.EATEN:
-                ghost.mode = GHOST_MODE.NORMAL
                 ghost.position = ghost.corner
+                ghost.mode = GHOST_MODE.NORMAL
                 

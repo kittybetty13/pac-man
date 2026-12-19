@@ -2,6 +2,7 @@ from engine.maze_wrapper import Direction, MazeWrapper
 from engine.player import Player
 import math
 from enum import Enum
+import random
 
 
 class GHOST_MODE(Enum):
@@ -88,16 +89,18 @@ class Ghost:
                 except ValueError:
                     return player.position
             return player.position
-        # elif self.mode == GHOST_MODE.FRIGHTENED:
-        #     self.get_random_opposite()
+        elif self.mode == GHOST_MODE.FRIGHTENED:
+            return self.get_random_opposite_target(player)
 
         return self.corner
 
     def get_random_opposite_target(self, player: Player):
         """ Return a random walkable cell from the diagonly opposite player 
             region"""
-        pass
-
+        for region_name, region_cells in self.maze_wrapper.four_regions.items():
+            if player.position in region_cells:
+                opposite_region = self.maze_wrapper.opposite_regions[region_name]
+        return random.choice(self.maze_wrapper.four_regions[opposite_region])
 
     def find_path(
             self, player: Player, blinky_position: tuple[int, int]

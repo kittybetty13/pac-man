@@ -21,6 +21,28 @@ class MazeWrapper:
         self.maze: list[list[int]] = MazeGenerator(
             size=(self.width, self.height), seed=seed, perfect=False
             ).maze
+        self.four_regions = {
+            "Top-left": [(x, y) for y in range(self.height // 2)
+                         for x in range(self.width // 2)
+                         if self.is_walkable(x, y)],
+            "Top-right": [(x, y) for y in range(self.height // 2)
+                          for x in range(self.width // 2, self.width)
+                          if self.is_walkable(x, y)],
+            "Bottom-left": [(x, y)
+                            for y in range(self.height // 2, self.height)
+                            for x in range(self.width // 2)
+                            if self.is_walkable(x, y)],
+            "Bottom-right": [(x, y)
+                             for y in range(self.height // 2, self.height)
+                             for x in range(self.width // 2, self.width)
+                             if self.is_walkable(x, y)],
+        }
+        self.opposite_regions = {
+            "Top-left": "Bottom-right",
+            "Top-right": "Bottom-left",
+            "Bottom-left": "Top-right",
+            "Bottom-right": "Bottom-left"
+        }
 
     def get_maze(self) -> list[list[int]]:
         """ return the generated maze"""
