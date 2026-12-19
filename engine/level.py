@@ -41,7 +41,7 @@ class Level:
             "pinky": (1, 0),
             "inky": (
                 self.maze_wrapper.width - 2, self.maze_wrapper.height - 1),
-            "clyde": (0, self.maze_wrapper.height - 2)
+            "clyde": (0, self.maze_wrapper.height - 4)
         }
         self.ghosts: dict[str, Ghost] = {ghost: Ghost(
             ghost_type=ghost, corner=corner,

@@ -90,6 +90,6 @@ class Game:
                 self.game_state = GAMESTATE.LOST_LIFE
                 self.level_manager.current_level.player.reset_player()
             elif ghost.mode == GHOST_MODE.EATEN:
-                ghost.mode = GHOST_MODE.NORMAL
                 ghost.position = ghost.corner
+                ghost.mode = GHOST_MODE.NORMAL
                 

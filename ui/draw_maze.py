@@ -107,7 +107,7 @@ class GameUI:
 
             self.move_ghosts(dt)
 
-            self.game.level_manager.current_level.collect_pagums()
+            # self.game.level_manager.current_level.collect_pagums()
 
             self.pacgums = self.game.level_manager.current_level.pacgums_positions
             self.super_pacgums = self.pacgums.get("super_pacgums_tiles")
@@ -161,8 +161,6 @@ class GameUI:
         if self.frightened_mode:
             wall_color = (25, 22, 184)
             PATTERN_COLOR = (25, 22, 184)
-            
-
 
         TOP_MARGIN = 150
         BOTTOM_MARGIN = 60
@@ -311,7 +309,7 @@ class GameUI:
                     color = self.frighten_img_surface.get_at((old_x, old_y))
                 if ghost.mode == GHOST_MODE.EATEN:
                     
-                    print("ghost_mode",ghost.mode)
+                    # print("ghost_mode",ghost.mode)
                     self.reset_eaten_ghost(ghost.corner, ghost.ghost_type)
                     
                 new_img.set_at((px, py), color)
@@ -522,14 +520,15 @@ class GameUI:
 
     def reset_eaten_ghost(self, ghost_corner, ghost_name):
         corner = ghost_corner
-        x, y =  self.grid_to_screen(corner)
+        x, y = self.grid_to_screen(corner)
         self.ghosts_visual[ghost_name] = {
             "x": x,
             "y": y,
             "target_x": x,
             "target_y": y
         }
-        print("corner: ", corner)
+        # print(self.ghosts_visual)
+        # print("corner: ", corner)
     def handle_events(self, events: list, player) -> bool:
         """Select direction based on event-key """
         running = True
