@@ -15,6 +15,7 @@ from ui.game_over_menu import GameOverMenu
 from ui.renderer import Render
 from ui.dimensions import Dimension
 from ui.input_handler import InputHandler
+from ui.visual_state import VisualState
 class GameUI:
     """Manage the game graphical interface, using pygame"""
 
@@ -22,9 +23,7 @@ class GameUI:
         self.game = game
         self.game.start()
         self.maze = game.level_manager.current_level.maze
-        self.is_moving = False
-        self.has_started = False
-        self.player_speed = 300
+        
         self.pacgums = self.game.level_manager.current_level.pacgums_positions
         self.super_pacgums = self.pacgums.get("super_pacgums_tiles")
         self.normal_pacgums = self.pacgums.get("pacgums_tiles")
@@ -41,10 +40,14 @@ class GameUI:
         running = True
         width, height = self.dimensions.get_screen_dimension()
         self.dimensions.get_maze_dimensions(self.maze, width, height)
+        self.dimensions.player_dimensions(self.player)        
         screen = pygame.display.set_mode((width, height))
         render = Render(screen, self.game, self.maze, self.dimensions, self.player)
         input_handler = InputHandler()
         hud = HudRender(screen, width, height, self.game)
+        visual = VisualState(self.dimensions, self.game)
+        # print(self.dimensions.target_pixel_y)
+        # return
         # render.draw()
    
     # 
@@ -83,7 +86,7 @@ class GameUI:
             last = now
 
             events = pygame.event.get()
-            running =input_handler.handle_events(events, self.player)
+            running = input_handler.handle_events(events, self.player)
             hud.draw_hud()
             pygame.display.flip()
 
@@ -92,8 +95,8 @@ class GameUI:
             
     #         if self.game.game_state == GAMESTATE.LOST_LIFE:
     #             self.reset_visual_pos(player, self.ghostss)
-
-    #         self.move_player(player, dt)
+            print(self.player.is_moving)
+            visual.move_player(self.player, dt)
 
 
     #         self.move_ghosts(dt)

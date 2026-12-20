@@ -10,6 +10,7 @@ class Player:
             self, position: tuple[int, int]) -> None:
         """ Constructor"""
         self.position = position
+        self.is_moving = False
         self.initial_position = position
         self.initial_direction = Direction.N
         self.requested_direction: Direction | None = None
