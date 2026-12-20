@@ -2,8 +2,11 @@ import os
 import pygame
 from engine.maze_wrapper import Direction
 from engine.ghost import GHOST_MODE, Ghost
+from engine.game import Game
 
 class CharacterRenderer:
+    def __init__(self, game: Game):
+        self.game = game
     def draw_player(self, player, screen):
         imgs_path = "imgs/"
 

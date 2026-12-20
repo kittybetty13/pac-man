@@ -1,9 +1,13 @@
 import pygame
-
+from engine.game import Game
 
 class MazeRenderer:
-    def __init__(self):
-        pass
+    def __init__(self, game: Game, maze_x, maze_y, cell_width, cell_height):
+        self.frightened_mode = game.frightened_mode
+        self.maze_x = maze_x
+        self.maze_y = maze_y
+        self.cell_width = cell_width
+        self.cell_height = cell_height
 
     def create_maze_once(self, maze, width, height):
         self.maze_surface = pygame.Surface((width, height))
@@ -60,3 +64,7 @@ class MazeRenderer:
                     for py in range(
                             pixel_y, pixel_y + int(self.cell_height) + 1):
                         screen.set_at((pixel_x, py), wall_color)
+    
+   
+            
+           

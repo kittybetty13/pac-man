@@ -1,0 +1,45 @@
+from tkinter import Tk
+
+class Dimension:
+    def __init__(self):
+        self.player_pixel_x = None
+        self.player_pixel_y = None
+        self.target_pixel_y = None
+        self.cell_width = None
+        self.cell_height = None
+        self.maze_width = None
+        self.maze_height = None
+        self.maze_x = None
+        self.maze_y = None
+    
+    def get_screen_dimension(self) -> tuple[int, int]:
+        root = Tk()
+        width = root.winfo_screenwidth()
+        height = root.winfo_screenheight()
+        return (width, height)
+    
+    def grid_to_screen(self, position):
+        x, y = position
+        
+        pixel_x = int(self.maze_x + x * self.cell_width)
+        pixel_y = int(self.maze_y + y * self.cell_height)
+        return (pixel_x, pixel_y)
+
+    def get_maze_dimensions(self, maze, WIDTH, HEIGHT):
+            TOP_MARGIN = 90
+            BOTTOM_MARGIN = 0
+            SIDES_MARGIN = 0
+            ROWS = len(maze)
+            COLS = len(maze[0])
+    
+            available_width = WIDTH - SIDES_MARGIN * 2
+            available_height = HEIGHT - TOP_MARGIN - BOTTOM_MARGIN       
+        
+            self.cell_height = (available_height // ROWS) * 0.85
+            self.cell_width = (available_width // COLS) * 0.85
+    
+            self.maze_width = self.cell_width * COLS
+            self.maze_height = self.cell_height * ROWS
+    
+            self.maze_x = SIDES_MARGIN + (available_width - self.maze_width) / 2
+            self.maze_y = TOP_MARGIN + (available_height - self.maze_height) / 2

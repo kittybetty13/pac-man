@@ -3,7 +3,7 @@ from engine.game import Game
 import pygame
 
 
-class DrawHud:
+class HudRender:
     def __init__(
         self,
         screen: pygame.Surface,

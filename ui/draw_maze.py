@@ -9,9 +9,10 @@ from engine.game import Game, GAMESTATE
 from engine.maze_wrapper import Direction
 from engine.player import Player
 from ui.draw_menu import DrawMenu
-from ui.draw_hud import DrawHud
+from ui.hud_render import DrawHud
 from engine.ghost import Ghost, GHOST_MODE
 from ui.game_over_menu import GameOverMenu
+from ui.maze_renderer import MazeRenderer
 
 
 class GameUI:
@@ -139,26 +140,7 @@ class GameUI:
 
     
     
-    def get_maze_dimensions(self, maze, WIDTH, HEIGHT):
-        TOP_MARGIN = 90
-        BOTTOM_MARGIN = 0
-        SIDES_MARGIN = 0
-        ROWS = len(maze)
-        COLS = len(maze[0])
-
-        available_width = WIDTH - SIDES_MARGIN * 2
-        available_height = HEIGHT - TOP_MARGIN - BOTTOM_MARGIN       
- 
-        self.cell_height = (available_height // ROWS) * 0.85
-        self.cell_width = (available_width // COLS) * 0.85
-
-        self.maze_width = self.cell_width * COLS
-        self.maze_height = self.cell_height * ROWS
-
-        self.maze_x = SIDES_MARGIN + (available_width - self.maze_width) / 2
-        self.maze_y = TOP_MARGIN + (available_height - self.maze_height) / 2
     
-   
 
     def reset_visual_pos(self, player, ghosts):
         self.game.collided_ghosts = []
