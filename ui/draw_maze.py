@@ -110,7 +110,6 @@ class GameUI:
             self.normal_pacgums = self.pacgums.get("pacgums_tiles")
 
             self.draw(screen, player)
-            # pygame.display.flip()
             elapsed_time = time.perf_counter() - now
             if elapsed_time < frame_time:
                 time.sleep(frame_time - elapsed_time)
@@ -156,9 +155,6 @@ class GameUI:
             wall_color = (25, 22, 184)
             PATTERN_COLOR = (25, 22, 184)
 
-        TOP_MARGIN = 150
-        BOTTOM_MARGIN = 60
-        SIDES_MARGIN = 20
         ROWS = len(maze)
         COLS = len(maze[0])
 
@@ -283,13 +279,10 @@ class GameUI:
                 old_y = int(py * (256 / new_h)) + sprite_y
                 if ghost.mode == GHOST_MODE.NORMAL or ghost.mode == GHOST_MODE.EATEN:
                     color = self.normal_img_surface.get_at((old_x, old_y)) 
-                if ghost.mode == GHOST_MODE.FRIGHTENED:
+                elif ghost.mode == GHOST_MODE.FRIGHTENED:
                     color = self.frighten_img_surface.get_at((old_x, old_y))
-                if ghost.mode == GHOST_MODE.EATEN and not self.frightened_mode:
-                    
-                    print("ghost_mode",ghost.mode)
+                elif ghost.mode == GHOST_MODE.EATEN:
                     self.reset_eaten_ghost(ghost.corner, ghost.ghost_type)
-                    
                 new_img.set_at((px, py), color)
 
         visual = self.ghosts_visual.get(ghost_name)
@@ -399,8 +392,8 @@ class GameUI:
         COLS = len(maze[0])
 
         available_width = WIDTH - SIDES_MARGIN * 2
-        available_height = HEIGHT - TOP_MARGIN - BOTTOM_MARGIN
-        # size = max(available_width, available_height)
+        available_height = HEIGHT - TOP_MARGIN - BOTTOM_MARGIN       
+ 
         self.cell_height = (available_height // ROWS) * 0.85
         self.cell_width = (available_width // COLS) * 0.85
 
@@ -479,7 +472,10 @@ class GameUI:
             distance = (dx ** 2 + dy ** 2) ** 0.5
             
             if distance > 0:
-                speed = self.cell_width / ghost.move_interval
+                if dx != 0:
+                    speed = self.cell_width / ghost.move_interval
+                else:
+                    speed = self.cell_height / ghost.move_interval
 
                 step = min(speed * dt, distance)
                 
@@ -511,15 +507,14 @@ class GameUI:
         player.requested_direction = None
 
     def reset_eaten_ghost(self, ghost_corner, ghost_name):
-        corner = ghost_corner
-        x, y = self.grid_to_screen(corner)
+        x, y = self.grid_to_screen(ghost_corner)
         self.ghosts_visual[ghost_name] = {
             "x": x,
             "y": y,
             "target_x": x,
             "target_y": y
         }
-        print("corner: ", corner)
+        print("corner", ghost_corner)
     def handle_events(self, events: list, player) -> bool:
         """Select direction based on event-key """
         running = True

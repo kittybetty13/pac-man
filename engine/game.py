@@ -90,12 +90,13 @@ class Game:
                 
                 ghost.mode = GHOST_MODE.EATEN
                 self.score += self.config["points_per_ghost"]
-            elif ghost.mode == GHOST_MODE.NORMAL:
+            elif not self.frightened_mode and ghost.mode == GHOST_MODE.NORMAL:
                 self.lives -= 1
                 self.game_state = GAMESTATE.LOST_LIFE
                 self.level_manager.current_level.player.reset_player()
                 ghost.position = ghost.corner
             elif ghost.mode == GHOST_MODE.EATEN:
-                ghost.position = ghost.corner
+                print("eaten")
+                # ghost.position = ghost.corner
                 ghost.mode = GHOST_MODE.NORMAL
                 
