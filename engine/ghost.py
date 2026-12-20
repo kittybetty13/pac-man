@@ -57,8 +57,8 @@ class Ghost:
 
             if self.ghost_type == "inky":
                 # 2 tiles ahead of player direction ->
-                # alculate distance between
-                # blinky and that spot -> distance * 2 in 90 degree
+                # calculate distance between
+                # blinky and that spot -> distance * 2
                 direction = player.current_direction
                 x_two_tiles = player.position[0] + direction.value[0] * 2
                 y_two_tiles = player.position[1] + direction.value[1] * 2
@@ -80,19 +80,18 @@ class Ghost:
                 y_player = player.position[1]
                 x_ghost = self.position[0]
                 y_ghost = self.position[1]
-                try:
-                    distance = math.sqrt(
-                        (x_player - x_ghost) ** 2 + (y_player - y_ghost) ** 2)
-                    if distance > 8:
-                        return player.position
-                    return self.corner
-                except ValueError:
-                    return player.position
-            return player.position
-        elif self.mode == GHOST_MODE.FRIGHTENED:
-            return self.get_random_opposite_target(player)
 
-        return self.corner
+                distance = math.sqrt(
+                    (x_player - x_ghost) ** 2 + (y_player - y_ghost) ** 2)
+                if distance > 8:
+                    return player.position
+                return self.get_random_opposite_target(player)
+
+            return player.position
+        else:
+            return self.get_random_opposite_target(player)
+        
+        # return self.corner
 
     def get_random_opposite_target(self, player: Player):
         """ Return a random walkable cell from the diagonly opposite player 

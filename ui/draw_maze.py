@@ -266,7 +266,7 @@ class GameUI:
         if ghost.direction == Direction.E:
             direction = "right"
         # print("game_state: ", self.frightened_mode)
-        if self.frightened_mode == False:
+        if not self.frightened_mode:
             sprite_x = self.ghosts_img[ghost_name][direction]["x"]
             sprite_y = self.ghosts_img[ghost_name][direction]["y"]
         if self.frightened_mode:
@@ -290,8 +290,8 @@ class GameUI:
                 elif ghost.mode == GHOST_MODE.EATEN:
                     print("ghost reset")
                     color = (0, 0, 0, 0)
-                elif ghost.mode == GHOST_MODE.EATEN and not self.frightened_mode:
-                    self.reset_eaten_ghost(ghost.corner, ghost.ghost_type)
+                # elif ghost.mode == GHOST_MODE.EATEN:
+                #     self.reset_eaten_ghost(ghost.corner, ghost.ghost_type)
                 new_img.set_at((px, py), color)
 
         visual = self.ghosts_visual.get(ghost_name)
@@ -552,7 +552,6 @@ class GameUI:
         return (width, height)
 
     def grid_to_screen(self, position):
-
         x, y = position
         
         pixel_x = int(self.maze_x + x * self.cell_width)
