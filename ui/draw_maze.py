@@ -163,13 +163,14 @@ class GameUI:
     #     pixel_y = int(self.maze_y + y * self.cell_height)
     #     return (pixel_x, pixel_y)
     
-    # def check_collision(self, player, ghosts):
-    #     x, y = self.grid_to_screen(player.position)
-    #     player_pos_pixel = (x, y)
-    #     for ghost in ghosts.values():
-    #         ghost_x, ghost_y = self.grid_to_screen(ghost.position)
-    #         ghost_pos_pixel = (ghost_x, ghost_y)
-    #         if player_pos_pixel == ghost_pos_pixel:
-    #             self.reset_visual_pos(player, ghosts)
-    #             self.game.collided_ghosts.append(ghost)
+    def check_collision(self, player, ghosts):
+        x, y = self.grid_to_screen(player.position)
+        player_pos_pixel = (x, y)
+        for ghost in ghosts.values():
+            ghost_x, ghost_y = self.grid_to_screen(ghost.position)
+            ghost_pos_pixel = (ghost_x, ghost_y)
+            if player_pos_pixel == ghost_pos_pixel:
+                print("collision")
+                self.reset_visual_pos(player, ghosts)
+                self.game.collided_ghosts.append(ghost)
         

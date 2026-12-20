@@ -4,6 +4,10 @@ run:
 install:
 	uv sync
 
+
+debug:
+	uv run python3 -m pdb pac-man.py config.json
+
 clean:
 	uv run cleanpy .
 
