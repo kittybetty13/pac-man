@@ -23,7 +23,6 @@ class MazeRenderer:
         background = (0, 0, 0)
         wall_color = (0, 128, 255)
         PATTERN_COLOR = (255, 102, 255)
-        print("game_state", self.frightened_mode)
         if self.frightened_mode:
             print("fri")
             wall_color = (25, 22, 184)

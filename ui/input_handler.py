@@ -8,20 +8,25 @@ class InputHandler:
     def handle_events(self, events: list, player) -> bool:
         """Select direction based on event-key """
         running = True
+        # is_moving = False
         for event in events:
             if event.type == pygame.QUIT:
                 running = False
-            direction = None
+            # direction = None
             if event.type == pygame.KEYDOWN:
+                player.is_moving = True
                 if event.key == pygame.K_UP:
-                    direction = Direction.N
+                    player.requested_direction = Direction.N
                 if event.key == pygame.K_RIGHT:
-                    direction = Direction.E
+                    player.requested_direction = Direction.E
                 if event.key == pygame.K_DOWN:
-                    direction = Direction.S
+                    player.requested_direction = Direction.S
                 if event.key == pygame.K_LEFT:
-                    direction = Direction.W
-                if direction is not None:
-                    player.requested_direction = direction
-                    self.is_moving = True
+                    player.requested_direction = Direction.W
+                # if direction is not None:
+                #     print("direction",direction)
+                #     player.requested_direction = direction
+                #     print(player.requested_direction)
+                    # is_moving = True
+                    
         return running

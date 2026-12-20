@@ -2,9 +2,10 @@ from tkinter import Tk
 
 class Dimension:
     def __init__(self):
-        self.player_pixel_x = None
-        self.player_pixel_y = None
-        self.target_pixel_y = None
+        # self.player_pixel_x = None
+        # self.player_pixel_y = None
+        # self.target_pixel_X = None
+        # self.target_pixel_y = None
         self.cell_width = None
         self.cell_height = None
         self.maze_width = None

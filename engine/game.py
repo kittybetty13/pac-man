@@ -30,8 +30,8 @@ class Game:
         self.eaten_time_elapsed: float = 0
         self.eaten_time_duration: float = 3.0
         self.dimensions: Dimension = None
-        self.ghosts = self.level_manager.current_level.ghosts
-        self.player = self.level_manager.current_level.player
+        # self.ghosts = self.level_manager.current_level.ghosts
+        # self.player = self.level_manager.current_level.player
 
     def start(self) -> None:
         """begin a new game session, initialize score/lives,
@@ -47,11 +47,11 @@ class Game:
         """ Forward a direction command to the current player """
         if self.level_manager.current_level is not None:
             # move player and get the score and type of collected pacgum
-            self.player.handle_player_direction(
+            self.level_manager.current_level.player.handle_player_direction(
                 direction)
 
     def check_collisions(self, character_position):
-        player_min_pix, player_max_pix = self.dimensions.get_rectangle_coordinates(self.player, 0.5)
+        player_min_pix, player_max_pix = self.dimensions.get_rectangle_coordinates(self.level_manager.current_level.player, 0.5)
         char_min_pix, char_max_pix = self.dimensions.get_rectangle_coordinates(character_position, 0.5)
         px_min, py_min = player_min_pix
         px_max, py_max = player_max_pix
@@ -62,7 +62,7 @@ class Game:
 
     def get_collided_ghosts(self):
         return [
-            ghost for ghost in self.ghosts.values()
+            ghost for ghost in self.level_manager.current_level.ghosts.values()
             if self.check_collisions(ghost.position)
         ]
 
@@ -136,13 +136,13 @@ class Game:
     def activate_frightened_mode(self) -> None:
         """ Activate frightened mode for all ghosts"""
         self.frightened_mode = True
-        for ghost in self.ghosts.values():
+        for ghost in self.level_manager.current_level.ghosts.values():
             ghost.mode = GHOST_MODE.FRIGHTENED
 
     def deactivate_frightened_mode(self) -> None:
         """ Deactivate Frightened mode for frightened ghost back to normal"""
         self.frightened_mode = False
         self.frightened_elapsed = 0
-        for ghost in self.ghosts.values():
+        for ghost in self.level_manager.current_level.ghosts.values():
             if ghost.mode == GHOST_MODE.FRIGHTENED:
                 ghost.mode = GHOST_MODE.NORMAL

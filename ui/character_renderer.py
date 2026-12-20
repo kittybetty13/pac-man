@@ -1,39 +1,58 @@
 import os
 import pygame
 from engine.maze_wrapper import Direction
-from engine.ghost import GHOST_MODE, Ghost
+from engine.ghost import GHOST_MODE
 from engine.game import Game
+from ui.dimensions import Dimension
 
 class CharacterRenderer:
-    def __init__(self, game: Game):
+    def __init__(self, game: Game, cell_width, cell_height, dimensions: Dimension):
         self.game = game
+        self.cell_width = cell_width
+        self.cell_height = cell_height
+        self.frightened_mode = game.frightened_mode
+        self.player_imgs = self.load_pacman_imgs()
+        self.ghosts_img = self.get_ghosts_imgs()
+        self.ghosts = game.level_manager.current_level.ghosts
+        self.grid_to_screen = dimensions.grid_to_screen
+        self.ghosts_visual = {}
+        
     def draw_player(self, player, screen):
         imgs_path = "imgs/"
-
-
         # if there's imgs folder
         if os.path.isdir(imgs_path):
             new_img = self.player_imgs[player.current_direction]
             new_img_w, new_img_h = new_img.get_size()
-            draw_x = int(self.player_pixel_x +
+            draw_x = int(player.current_pixel_x +
                             (self.cell_width - new_img_w) / 2)
-            draw_y = int(self.player_pixel_y +
+            draw_y = int(player.current_pixel_y +
                             (self.cell_height - new_img_h) / 2)
             screen.blit(new_img, (draw_x, draw_y))
         else:
             new_img_w *= 0.7
             new_img_h *= 0.7
 
-            draw_x = int(self.player_pixel_x +
+            draw_x = int(player_pixel_x +
                             (self.cell_width - new_img_w) / 2)
-            draw_y = int(self.player_pixel_y +
+            draw_y = int(player_pixel_y +
                             (self.cell_height - new_img_h) / 2)
             for py in range(draw_y, draw_y + new_img_h+1):
                 for px in range(draw_x, draw_x + new_img_w+1):
                     screen.set_at((px, py), (255, 192, 0))
 
        
-    
+    def ghosts_visual_initial(self):
+        for name, ghost in self.ghosts.items():
+            target_ghost_x, target_ghost_y = self.grid_to_screen(ghost.position)
+            if name not in self.ghosts_visual:
+                self.ghosts_visual[name] = {
+                    "x": target_ghost_x,
+                    "y": target_ghost_y,
+                    "target_x": target_ghost_x,
+                    "target_y": target_ghost_y
+                }
+        return self.ghosts_visual
+
     def draw_ghost(self, screen, ghost_name):
         ghost = self.game.level_manager.current_level.ghosts.get(ghost_name)
 
@@ -138,7 +157,7 @@ class CharacterRenderer:
             }
         return self.frighten_ghosts_img
     
-    def get_load_pacman_imgs(self):
+    def load_pacman_imgs(self):
         self.player_imgs = {}
         
         img_directions = {
@@ -167,3 +186,4 @@ class CharacterRenderer:
                     new_img.set_at((px, py), color)
 
             self.player_imgs[direction] = new_img
+        return self.player_imgs

@@ -1,27 +1,42 @@
 from engine.player import Player
-
-
+from ui.dimensions import Dimension
+from engine.game import Game
 class VisualState:
-    def __init__(self):
-        pass
-    
+    def __init__(self, dimensions: Dimension, game: Game):
+        self.game = game
+        self.has_started = False
+        self.player_speed = 300
+        # self.player_pixel_x = dimensions.player_pixel_x
+        # self.player_pixel_y = dimensions.player_pixel_y
+        # self.target_pixel_x = dimensions.target_pixel_x
+        # self.target_pixel_y = dimensions.target_pixel_y
+        self.cell_width = dimensions.cell_width
+        self.cell_height = dimensions.cell_height
+        self.maze_width = dimensions.maze_width
+        self.maze_height = dimensions.maze_height
+        self.maze_x = dimensions.maze_x
+        self.maze_y = dimensions.maze_y
+
+
     def move_player(self, player: Player, dt):
-        if not self.is_moving:
+        # print("is_moving param", is_moving)
+        # self.is_moving = is_moving
+        if not player.is_moving:
             return
         
-
+        # print("is moving attr", self.is_moving)
         distance = self.player_speed * dt
+        # print(distance)
         
         while distance > 0:
-            
-            dx = int(self.target_pixel_x - self.player_pixel_x)
-            dy = int(self.target_pixel_y - self.player_pixel_y)
+            dx = int(player.target_pixel_x - player.current_pixel_x)
+            dy = int(player.target_pixel_y - player.current_pixel_y)
             remaining = abs(dx) + abs(dy)
 
             # Pac-Man has reached the center of the current cell
             if remaining < 0.001:
-                self.player_pixel_x = self.target_pixel_x
-                self.player_pixel_y = self.target_pixel_y
+                player.current_pixel_x = player.target_pixel_x
+                player.current_pixel_y = player.target_pixel_y
                 old_position = player.position
 
                 requested_direction = player.requested_direction
@@ -29,25 +44,27 @@ class VisualState:
                 if requested_direction is not None:
                     self.game.handle_player_direction(requested_direction)
 
-
                 if player.position == old_position:
                     self.game.handle_player_direction(player.current_direction)
 
                 if player.position == old_position:
                     self.is_moving = False
                     return
-
+                # print(player.position)
                 col, row = player.position
-                self.target_pixel_x = self.maze_x + col * self.cell_width
-                self.target_pixel_y = self.maze_y + row * self.cell_height
+                player.target_pixel_x = self.maze_x + col * self.cell_width
+                # print(self.target_pixel_x)
+                player.target_pixel_y = self.maze_y + row * self.cell_height
+                # print(self.target_pixel_y)
+
                 player.requested_direction = requested_direction
                 continue
 
             pixels_to_move = min(distance, remaining)
             if dx != 0:
-                self.player_pixel_x += pixels_to_move * (1 if dx > 0 else -1)
+                player.current_pixel_x += pixels_to_move * (1 if dx > 0 else -1)
             elif dy != 0:
-                self.player_pixel_y += pixels_to_move * (1 if dy > 0 else -1)
+                player.current_pixel_y += pixels_to_move * (1 if dy > 0 else -1)
 
             distance -= pixels_to_move
 
