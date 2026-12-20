@@ -94,9 +94,9 @@ class Game:
                 self.lives -= 1
                 self.game_state = GAMESTATE.LOST_LIFE
                 self.level_manager.current_level.player.reset_player()
-                ghost.position = ghost.corner
+                for g in self.level_manager.current_level.ghosts.values():
+                    g.position = g.corner
             elif ghost.mode == GHOST_MODE.EATEN:
-                print("eaten")
-                # ghost.position = ghost.corner
+                # print("eaten")
                 ghost.mode = GHOST_MODE.NORMAL
                 
