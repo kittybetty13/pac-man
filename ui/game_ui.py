@@ -32,7 +32,7 @@ class GameUI:
         self.ghosts_speed = 500
         self.ghostss = self.game.level_manager.current_level.ghosts
         self.frightened_mode: bool = self.game.frightened_mode
-        self.last_frightened_mode: bool =  self.game.frightened_mode
+        self.last_frightened_mode: bool = self.game.frightened_mode
         self.dimensions = Dimension()
         self.player = game.level_manager.current_level.player
         
@@ -41,6 +41,7 @@ class GameUI:
         running = True
         width, height = self.dimensions.get_screen_dimension()
         self.dimensions.get_maze_dimensions(self.maze, width, height)
+        self.game.dimensions = self.dimensions
         screen = pygame.display.set_mode((width, height))
         render = Render(screen, self.game, self.maze, self.dimensions, self.player)
         input_handler = InputHandler()

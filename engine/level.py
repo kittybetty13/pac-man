@@ -13,7 +13,7 @@ class Level:
         self.number = number
         self.width = config["level"][number]["width"]
         self.height = config["level"][number]["height"]
-        self.pacgum = config["pacgum"]
+        self.pacgum_num = config["pacgum"]
         self.pacgums_points: int = config["points_per_pacgum"]
         self.super_pacgums_points: int = config["points_per_super_pacgum"]
         self.maze_wrapper: MazeWrapper
@@ -67,14 +67,9 @@ class Level:
         """ Forward player input to Player,
             Collect pacgums and return collected points
         """
-        
         self.player.requested_direction = direction
-        current_player_position = self.player.position
-        # print(current_player_position)
         self.player.try_move(
             self.player.requested_direction, self.maze_wrapper)
-        if self.player.position != current_player_position:
-            return self.collect_pagums()
         return (None, 0)
 
     def place_pacgums(self) -> dict[str, list]:
@@ -88,31 +83,19 @@ class Level:
         pacgums_tiles: set = all_eligible_tiles.difference(
             super_pacgums_tiles, {self.player.position})
 
-        if self.pacgum >= len(pacgums_tiles):
+        if self.pacgum_num >= len(pacgums_tiles):
             return {
                 "super_pacgums_tiles": list(
                     super_pacgums_tiles),
                 "pacgums_tiles": list(pacgums_tiles)
             }
-        pacgums_tiles_list: list = random.sample(pacgums_tiles, k=self.pacgum)
+        pacgums_tiles_list: list = random.sample(pacgums_tiles, k=self.pacgum_num)
         return {
             "super_pacgums_tiles": list(super_pacgums_tiles),
             "pacgums_tiles": pacgums_tiles_list
         }
 
-    def collect_pagums(self) -> int:
-        """ Removes a collected super/pacgums and return its points"""
-
-        if self.player.position in self.pacgums_positions[
-                "super_pacgums_tiles"]:
-            self.pacgums_positions["super_pacgums_tiles"].remove(
-                self.player.position)
-            return ("super_pacgum", self.super_pacgums_points)
-        if self.player.position in self.pacgums_positions["pacgums_tiles"]:
-            self.pacgums_positions["pacgums_tiles"].remove(
-                self.player.position)
-            return ("pacgum", self.pacgums_points)
-        return (None, 0)
+    
 
     def update(self, dt) -> None:
         """ Update level state"""
@@ -122,24 +105,17 @@ class Level:
             # print(ghost.ghost_type, ghost.mode)
     
 
-    def activate_frightened_mode(self) -> None:
-        """ Activate frightened mode for all ghosts"""
-        for ghost in self.ghosts.values():
-            ghost.mode = GHOST_MODE.FRIGHTENED
+    
 
-    def deactivate_frightened_mode(self) -> None:
-        """ Deactivate Frightened mode for frightened ghost back to normal"""
-        for ghost in self.ghosts.values():
-            if ghost.mode == GHOST_MODE.FRIGHTENED:
-                ghost.mode = GHOST_MODE.NORMAL
+   
 
-    def check_collisions(self) -> list[Ghost]:
-        """ Return a list of Normal/frightened ghosts colliding with player"""
+    # def check_collisions(self) -> list[Ghost]:
+    #     """ Return a list of Normal/frightened ghosts colliding with player"""
 
-        return [
-            ghost for ghost in self.ghosts.values()
-            if self.player.position == ghost.position
-        ]
+    #     return [
+    #         ghost for ghost in self.ghosts.values()
+    #         if self.player.position == ghost.position
+    #     ]
        
 
 class LevelManager:

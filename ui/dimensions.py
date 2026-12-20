@@ -25,21 +25,32 @@ class Dimension:
         pixel_y = int(self.maze_y + y * self.cell_height)
         return (pixel_x, pixel_y)
 
+    def get_rectangle_coordinates(
+            self, position: tuple[int, int], scale: float
+            ) -> tuple[tuple[int, int], tuple[int, int]]:
+        """ Return ((x_min, y_min), (x_max, y_max)) coordinates of rectable,
+            calculated from start pixels and scale
+        """
+        x_min, y_min = self.grid_to_screen(position)
+        x_max = int(x_min + self.cell_width * scale)
+        y_max = int(y_min + self.cell_height * scale)
+        return ((x_min, y_min), (x_max, y_max))
+
     def get_maze_dimensions(self, maze, WIDTH, HEIGHT):
-            TOP_MARGIN = 90
-            BOTTOM_MARGIN = 0
-            SIDES_MARGIN = 0
-            ROWS = len(maze)
-            COLS = len(maze[0])
+        TOP_MARGIN = 90
+        BOTTOM_MARGIN = 0
+        SIDES_MARGIN = 0
+        ROWS = len(maze)
+        COLS = len(maze[0])
+
+        available_width = WIDTH - SIDES_MARGIN * 2
+        available_height = HEIGHT - TOP_MARGIN - BOTTOM_MARGIN
     
-            available_width = WIDTH - SIDES_MARGIN * 2
-            available_height = HEIGHT - TOP_MARGIN - BOTTOM_MARGIN       
-        
-            self.cell_height = (available_height // ROWS) * 0.85
-            self.cell_width = (available_width // COLS) * 0.85
-    
-            self.maze_width = self.cell_width * COLS
-            self.maze_height = self.cell_height * ROWS
-    
-            self.maze_x = SIDES_MARGIN + (available_width - self.maze_width) / 2
-            self.maze_y = TOP_MARGIN + (available_height - self.maze_height) / 2
+        self.cell_height = (available_height // ROWS) * 0.85
+        self.cell_width = (available_width // COLS) * 0.85
+
+        self.maze_width = self.cell_width * COLS
+        self.maze_height = self.cell_height * ROWS
+
+        self.maze_x = SIDES_MARGIN + (available_width - self.maze_width) / 2
+        self.maze_y = TOP_MARGIN + (available_height - self.maze_height) / 2

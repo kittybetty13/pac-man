@@ -199,4 +199,3 @@ class GameUI:
                 # print("collision")
                 self.reset_visual_pos(player, ghosts)
                 self.game.collided_ghosts.append(ghost)
-        
