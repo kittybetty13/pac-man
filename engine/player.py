@@ -15,6 +15,10 @@ class Player:
         self.initial_direction = Direction.N
         self.requested_direction: Direction | None = None
         self.current_direction = self.initial_direction
+        self.current_pixel_x = None
+        self.current_pixel_y = None
+        self.target_pixel_x = None
+        self.target_pixel_y = None
 
     # def reset_player(self) -> None:
     #     """ place Pac-Man at the starting tile after losing a life """

@@ -77,6 +77,7 @@ class GameUI:
             #     running = False
             #     GameOverMenu(screen, width, height, self.game).draw_menu()
             #     continue
+            
             self.frightened_mode = self.game.frightened_mode
             if self.frightened_mode != self.last_frightened_mode:
                 render.create_maze_once(self.maze, width, height)
@@ -87,16 +88,17 @@ class GameUI:
 
             events = pygame.event.get()
             running = input_handler.handle_events(events, self.player)
-            hud.draw_hud()
-            pygame.display.flip()
-
+            visual.move_player(self.player, dt)
+            screen.fill((0, 0, 0))
     #         self.check_collision(player, self.ghostss)
     #         self.game.update(dt)
             
     #         if self.game.game_state == GAMESTATE.LOST_LIFE:
     #             self.reset_visual_pos(player, self.ghostss)
-            print(self.player.is_moving)
-            visual.move_player(self.player, dt)
+            # print(self.player.is_moving)
+            render.draw()
+            hud.draw_hud()
+            
 
 
     #         self.move_ghosts(dt)
@@ -106,7 +108,7 @@ class GameUI:
     #         self.super_pacgums = self.pacgums.get("super_pacgums_tiles")
     #         self.normal_pacgums = self.pacgums.get("pacgums_tiles")
 
-            render.draw()
+            
             pygame.display.flip()
             elapsed_time = time.perf_counter() - now
             if elapsed_time < frame_time:

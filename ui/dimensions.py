@@ -2,10 +2,10 @@ from tkinter import Tk
 
 class Dimension:
     def __init__(self):
-        self.player_pixel_x = None
-        self.player_pixel_y = None
-        self.target_pixel_X = None
-        self.target_pixel_y = None
+        # self.player_pixel_x = None
+        # self.player_pixel_y = None
+        # self.target_pixel_X = None
+        # self.target_pixel_y = None
         self.cell_width = None
         self.cell_height = None
         self.maze_width = None
@@ -25,15 +25,17 @@ class Dimension:
         pixel_x = int(self.maze_x + x * self.cell_width)
         pixel_y = int(self.maze_y + y * self.cell_height)
         return (pixel_x, pixel_y)
-    def player_dimensions(self, player):
-        if self.player_pixel_x is None:
-            px, py = player.position
-            self.player_pixel_x = self.maze_x + px * self.cell_width
-            self.player_pixel_y = self.maze_y + py * self.cell_height
 
-            self.target_pixel_x = self.player_pixel_x
-            self.target_pixel_y = self.player_pixel_y
-            
+    def player_dimensions(self, player):
+        if player.current_pixel_x is None or player.current_pixel_y is None:
+            px, py = player.position
+            player.current_pixel_x = self.maze_x + px * self.cell_width
+            player.current_pixel_y = self.maze_y + py * self.cell_height
+            player.target_pixel_x = player.current_pixel_x
+            player.target_pixel_y = player.current_pixel_y
+
+
+        
     def get_maze_dimensions(self, maze, WIDTH, HEIGHT):
             TOP_MARGIN = 90
             BOTTOM_MARGIN = 0
