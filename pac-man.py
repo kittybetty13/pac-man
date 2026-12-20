@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 from engine.game import Game
 from engine.parser import Parser
-from ui.draw_maze import GameUI
+from ui.game_ui import GameUI
 
 
 def main() -> None:
