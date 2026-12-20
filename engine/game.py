@@ -23,7 +23,7 @@ class Game:
         self.lives = config["lives"]
         self.level_manager = LevelManager(config)
         self.frightened_mode: bool = False
-        self.frightened_duration: float = 20.0
+        self.frightened_duration: float = 8.0
         self.frightened_elapsed: float = 0
         self.game_state: GAMESTATE = GAMESTATE.PLAYING
         self.life_lost: bool = False
@@ -87,7 +87,6 @@ class Game:
             return
         for ghost in self.collided_ghosts:
             if ghost.mode == GHOST_MODE.FRIGHTENED:
-                
                 ghost.mode = GHOST_MODE.EATEN
                 self.score += self.config["points_per_ghost"]
             elif not self.frightened_mode and ghost.mode == GHOST_MODE.NORMAL:
@@ -96,7 +95,8 @@ class Game:
                 self.level_manager.current_level.player.reset_player()
                 for g in self.level_manager.current_level.ghosts.values():
                     g.position = g.corner
-            elif ghost.mode == GHOST_MODE.EATEN:
-                # print("eaten")
+            elif ghost.mode == GHOST_MODE.EATEN and not self.frightened_mode:
+                print("eaten")
                 ghost.mode = GHOST_MODE.NORMAL
-                
+                print(ghost.mode)
+                # ghost.position = ghost.corner

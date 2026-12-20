@@ -277,11 +277,20 @@ class GameUI:
             for px in range(new_w):
                 old_x = int(px * (256 / new_w)) + sprite_x
                 old_y = int(py * (256 / new_h)) + sprite_y
-                if ghost.mode == GHOST_MODE.NORMAL or ghost.mode == GHOST_MODE.EATEN:
+                # print(self.frightened_mode)
+                if ghost.ghost_type == "clyde":
+                    print(ghost.mode)
+                    print(self.frightened_mode)
+                if ghost.mode == GHOST_MODE.NORMAL:
                     color = self.normal_img_surface.get_at((old_x, old_y)) 
+
                 elif ghost.mode == GHOST_MODE.FRIGHTENED:
                     color = self.frighten_img_surface.get_at((old_x, old_y))
+
                 elif ghost.mode == GHOST_MODE.EATEN:
+                    print("ghost reset")
+                    color = (0, 0, 0, 0)
+                elif ghost.mode == GHOST_MODE.EATEN and not self.frightened_mode:
                     self.reset_eaten_ghost(ghost.corner, ghost.ghost_type)
                 new_img.set_at((px, py), color)
 
@@ -543,6 +552,7 @@ class GameUI:
         return (width, height)
 
     def grid_to_screen(self, position):
+
         x, y = position
         
         pixel_x = int(self.maze_x + x * self.cell_width)
@@ -556,7 +566,7 @@ class GameUI:
             ghost_x, ghost_y = self.grid_to_screen(ghost.position)
             ghost_pos_pixel = (ghost_x, ghost_y)
             if player_pos_pixel == ghost_pos_pixel:
-                print("collision")
+                # print("collision")
                 self.reset_visual_pos(player, ghosts)
                 self.game.collided_ghosts.append(ghost)
         
