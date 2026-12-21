@@ -1,23 +1,31 @@
 import os
 import pygame
 from engine.maze_wrapper import Direction
-from engine.ghost import GHOST_MODE
+from engine.ghost import GHOST_MODE, Ghost
 from engine.game import Game
+from engine.player import Player
 from ui.dimensions import Dimension
+from typing import Any
 
 class CharacterRenderer:
-    def __init__(self, game: Game, cell_width, cell_height, dimensions: Dimension):
+    def __init__(
+        self,
+        game: Game,
+        cell_width: int,
+        cell_height: int,
+        dimensions: Dimension
+    ) -> None:
         self.game = game
-        self.cell_width = cell_width
-        self.cell_height = cell_height
-        self.frightened_mode = game.frightened_mode
-        self.player_imgs = self.load_pacman_imgs()
-        self.ghosts_img = self.get_ghosts_imgs()
-        self.frighten_ghosts_img = self.get_fri_ghosts_imgs()
-        self.ghosts = game.level_manager.current_level.ghosts
-        self.grid_to_screen = dimensions.grid_to_screen
+        self.cell_width: int = cell_width
+        self.cell_height: int = cell_height
+        self.frightened_mode: bool = game.frightened_mode
+        self.player_imgs: dict[Direction, pygame.Surface] = self.load_pacman_imgs()
+        self.ghosts_img: dict[str, dict[str, dict[str, int]]] = self.get_ghosts_imgs()
+        self.frighten_ghosts_img: dict[str, dict[str, dict[str, int]]] = self.get_fri_ghosts_imgs()
+        self.ghosts: dict[str, Ghost] = game.level_manager.current_level.ghosts
+        self.grid_to_screen: Any = dimensions.grid_to_screen
         
-    def draw_player(self, player, screen):
+    def draw_player(self, player: Player, screen: pygame.Surface) -> None:
         imgs_path = "imgs/"
         # if there's imgs folder
         if os.path.isdir(imgs_path):
@@ -40,10 +48,7 @@ class CharacterRenderer:
                 for px in range(draw_x, draw_x + new_img_w+1):
                     screen.set_at((px, py), (255, 192, 0))
 
-       
-    
-
-    def draw_ghost(self, screen, ghost_name):
+    def draw_ghost(self, screen: pygame.Surface, ghost_name: str) -> None:
         ghost = self.game.level_manager.current_level.ghosts.get(ghost_name)
 
 
@@ -86,7 +91,7 @@ class CharacterRenderer:
 
         screen.blit(new_img, (draw_x, draw_y))
        
-    def get_ghosts_imgs(self):
+    def get_ghosts_imgs(self) -> dict[str, dict[str, dict[str, int]]]:
         ghost_img = "imgs/girly_ghosts.png"
         ghost = self.game.level_manager.current_level.ghosts
         self.ghosts_img = {}
@@ -110,8 +115,9 @@ class CharacterRenderer:
                 "right": {"x": right_sprite_x, "y": right_sprite_y},
                 }
         return self.ghosts_img
+    
         
-    def get_fri_ghosts_imgs(self):
+    def get_fri_ghosts_imgs(self) -> dict[str, dict[str, dict[str, int]]]:
         ghosts = self.game.level_manager.current_level.ghosts
         
         ghost_img = "imgs/new_frightened.png"
@@ -137,7 +143,7 @@ class CharacterRenderer:
             }
         return self.frighten_ghosts_img
     
-    def load_pacman_imgs(self):
+    def load_pacman_imgs(self) -> dict[Direction, pygame.Surface]:
         self.player_imgs = {}
         
         img_directions = {
@@ -167,3 +173,4 @@ class CharacterRenderer:
 
             self.player_imgs[direction] = new_img
         return self.player_imgs
+    

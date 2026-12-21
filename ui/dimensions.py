@@ -1,34 +1,27 @@
-from tkinter import Tk
 from engine.ghost import Ghost
+from engine.player import Player
 
 class Dimension:
     def __init__(self):
-        # self.player_pixel_x = None
-        # self.player_pixel_y = None
-        # self.target_pixel_X = None
-        # self.target_pixel_y = None
-        self.cell_width = None
-        self.cell_height = None
-        self.maze_width = None
-        self.maze_height = None
-        self.maze_x = None
-        self.maze_y = None
-        # self.ghosts = ghosts
+        self.cell_width: int = None
+        self.cell_height: int = None
+        self.maze_width: int = None
+        self.maze_height: int = None
+        self.maze_x: int = None
+        self.maze_y: int = None
+
     def get_screen_dimension(self) -> tuple[int, int]:
-        root = Tk()
-        width = root.winfo_screenwidth()
-        height = root.winfo_screenheight()
+        width, height = (1920, 1080)
         return (width, height)
     
-    def grid_to_screen(self, position):
+    def grid_to_screen(self, position: tuple[int, int]) -> tuple[int, int]:
         x, y = position
         
         pixel_x = int(self.maze_x + x * self.cell_width)
         pixel_y = int(self.maze_y + y * self.cell_height)
         return (pixel_x, pixel_y)
 
-    def player_dimensions(self, player):
-        # if player.current_pixel_x is None or player.current_pixel_y is None:
+    def player_dimensions(self, player: Player) -> None:
         px, py = self.grid_to_screen(player.position)
         player.initial_pixel_x = px
         player.initial_pixel_y = py
@@ -37,7 +30,7 @@ class Dimension:
         player.target_pixel_x = px
         player.target_pixel_y = py
 
-    def ghosts_initial(self, ghosts: dict[str, Ghost]):
+    def ghosts_initial(self, ghosts: dict[str, Ghost]) -> None:
         for ghost in ghosts.values():
             gx, gy = self.grid_to_screen(ghost.position)
             ghost.initial_pixel_x = gx
@@ -73,7 +66,7 @@ class Dimension:
             y_max = y_min_centered + self.cell_height * scale
             return ((x_min_centered, y_min_centered), (x_max, y_max))
 
-    def get_maze_dimensions(self, maze, WIDTH, HEIGHT):
+    def get_maze_dimensions(self, maze: list[list[int]], WIDTH: int, HEIGHT: int):
         TOP_MARGIN = 90
         BOTTOM_MARGIN = 0
         SIDES_MARGIN = 0

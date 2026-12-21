@@ -25,16 +25,13 @@ class GameUI:
         self.maze = game.level_manager.current_level.maze
         self.ghosts = game.level_manager.current_level.ghosts
         
-        self.pacgums = self.game.level_manager.current_level.pacgums_positions
-        self.super_pacgums = self.pacgums.get("super_pacgums_tiles")
-        self.normal_pacgums = self.pacgums.get("pacgums_tiles")
-        self.ghosts_visual = {}
-        self.ghosts_speed = 500
-        self.ghostss = self.game.level_manager.current_level.ghosts
+        self.pacgums: dict[str, list] = self.game.level_manager.current_level.pacgums_positions
+        self.super_pacgums: list | None = self.pacgums.get("super_pacgums_tiles")
+        self.normal_pacgums: list | None = self.pacgums.get("pacgums_tiles")
         self.frightened_mode: bool = self.game.frightened_mode
         self.last_frightened_mode: bool = self.game.frightened_mode
-        self.dimensions = Dimension()
-        self.player = game.level_manager.current_level.player
+        self.dimensions: Dimension = Dimension()
+        self.player: Player = game.level_manager.current_level.player
         
     def run_game(self) -> None:
         pygame.init()
@@ -44,18 +41,14 @@ class GameUI:
         self.game.dimensions = self.dimensions
         self.dimensions.player_dimensions(self.player)
         self.dimensions.ghosts_initial(self.ghosts) 
-        screen = pygame.display.set_mode((width, height))
+        screen: pygame.Surface = pygame.display.set_mode((width, height))
         render = Render(screen, self.game, self.maze, self.dimensions, self.player)
         input_handler = InputHandler()
         hud = HudRender(screen, width, height, self.game)
         visual = VisualState(self.dimensions, self.game)
-    
+        menu = DrawMenu(screen, width, height, self.game)
    
-    # 
-    #     pixel_player_dimension = render.dimensions()
         render.create_maze_once(self.maze, width, height)
-    #     self.get_load_pacman_imgs()
-    #     self.hud = DrawHud(screen, width, height, self.game)
         
         pygame.display.set_caption("PACMAN")
 
@@ -64,25 +57,14 @@ class GameUI:
 
         last = time.perf_counter()
 
-    #     # self.menu.draw_menu()
-    #     # game_state = self.menu.game_state
-    #     # print("game_state", game_state)
-    #     # if game_state == "exit":
-    #     #     running = False
-    #     self.get_ghosts_imgs()
-    #     self.get_fri_ghosts_imgs()
-        
+        menu.draw_menu()
+        if menu.game_state == "exit":
+            running = False
         while running:
-            # for name, ghost in self.ghosts.items():
-            #     if ghost.ghost_type == "blinky":
-            #         print(ghost.position)
-            
             if self.game.game_state == GAMESTATE.GAMEOVER:
                 running = False
                 GameOverMenu(screen, width, height, self.game).draw_menu()
                 continue
-            # elif self.game.game_state == GAMESTATE.LOST_LIFE:
-
             
             self.frightened_mode = self.game.frightened_mode
             if self.frightened_mode != self.last_frightened_mode:
@@ -96,24 +78,13 @@ class GameUI:
             running = input_handler.handle_events(events, self.player)
             visual.move_player(self.player, dt)
             screen.fill((0, 0, 0))
-    #         self.check_collision(player, self.ghostss)
+
             self.game.update(dt)
-            
-    #         if self.game.game_state == GAMESTATE.LOST_LIFE:
-    #             self.reset_visual_pos(player, self.ghostss)
-            # print(self.player.is_moving)
+
             render.draw()
             hud.draw_hud()
-            
-
 
             visual.move_ghosts(dt)
-
-
-    #         self.pacgums = self.game.level_manager.current_level.pacgums_positions
-    #         self.super_pacgums = self.pacgums.get("super_pacgums_tiles")
-    #         self.normal_pacgums = self.pacgums.get("pacgums_tiles")
-
             
             pygame.display.flip()
             elapsed_time = time.perf_counter() - now

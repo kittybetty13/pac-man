@@ -7,15 +7,18 @@ from engine.game import Game
 import pygame
 
 class Render:
-    def __init__(self, screen: pygame.Surface, game: Game, maze, dimensions: Dimension, player: Player):
+    def __init__(
+        self,
+        screen: pygame.Surface,
+        game: Game,
+        maze: list[list[int]],
+        dimensions: Dimension,
+        player: Player
+    ) -> None:
         self.player = player
         self.screen = screen
         self.s_width, self.s_height = self.screen.get_size()
         self.maze = maze
-        # self.player_pixel_x = dimensions.player_pixel_x
-        # self.player_pixel_y = dimensions.player_pixel_y
-        # self.target_pixel_x = dimensions.target_pixel_x
-        # self.target_pixel_y = dimensions.target_pixel_y
         self.cell_width = dimensions.cell_width
         self.cell_height = dimensions.cell_height
         self.maze_width = dimensions.maze_width
@@ -27,9 +30,7 @@ class Render:
         self.character_render = CharacterRenderer(game, self.cell_width, self.cell_height, dimensions)
         self.pugums_render = PagumsRender(game, dimensions)
         
-    def draw(self):
-        
-        
+    def draw(self) -> None:
         self.maze_render.draw_maze(self.screen, self.maze)
         self.pugums_render.draw_pacgums(self.screen, self.cell_width, self.cell_height)
         self.pugums_render.draw_super_pacgums(self.screen, self.cell_width, self.cell_height)
