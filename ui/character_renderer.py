@@ -32,9 +32,9 @@ class CharacterRenderer:
             new_img_w *= 0.7
             new_img_h *= 0.7
 
-            draw_x = int(player_pixel_x +
+            draw_x = int(player.current_pixel_x +
                             (self.cell_width - new_img_w) / 2)
-            draw_y = int(player_pixel_y +
+            draw_y = int(player.current_pixel_y +
                             (self.cell_height - new_img_h) / 2)
             for py in range(draw_y, draw_y + new_img_h+1):
                 for px in range(draw_x, draw_x + new_img_w+1):

@@ -40,7 +40,8 @@ class GameUI:
         running = True
         width, height = self.dimensions.get_screen_dimension()
         self.dimensions.get_maze_dimensions(self.maze, width, height)
-        self.dimensions.player_dimensions(self.player)        
+        self.dimensions.player_dimensions(self.player)    
+        self.game.dimensions = self.dimensions    
         screen = pygame.display.set_mode((width, height))
         render = Render(screen, self.game, self.maze, self.dimensions, self.player)
         input_handler = InputHandler()
@@ -91,7 +92,7 @@ class GameUI:
             visual.move_player(self.player, dt)
             screen.fill((0, 0, 0))
     #         self.check_collision(player, self.ghostss)
-    #         self.game.update(dt)
+            self.game.update(dt)
             
     #         if self.game.game_state == GAMESTATE.LOST_LIFE:
     #             self.reset_visual_pos(player, self.ghostss)

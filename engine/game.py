@@ -47,12 +47,13 @@ class Game:
         """ Forward a direction command to the current player """
         if self.level_manager.current_level is not None:
             # move player and get the score and type of collected pacgum
-            self.level_manager.current_level.player.handle_player_direction(
-                direction)
+            self.level_manager.current_level.handle_player_direction(direction)
 
     def check_collisions(self, character_position):
-        player_min_pix, player_max_pix = self.dimensions.get_rectangle_coordinates(self.level_manager.current_level.player, 0.5)
-        char_min_pix, char_max_pix = self.dimensions.get_rectangle_coordinates(character_position, 0.5)
+        player_min_pix, player_max_pix = self.dimensions.get_rectangle_coordinates_player(
+            (self.level_manager.current_level.player.current_pixel_x, self.level_manager.current_level.player.current_pixel_y)
+            , 0.2)
+        char_min_pix, char_max_pix = self.dimensions.get_rectangle_coordinates_character(character_position, 0.2)
         px_min, py_min = player_min_pix
         px_max, py_max = player_max_pix
 
@@ -89,7 +90,7 @@ class Game:
             self.game_state = GAMESTATE.PLAYING
 
         if self.level_manager.current_level is not None:
-            self.level_manager.current_level.update(dt)
+            # self.level_manager.current_level.update(dt)
             self.handle_collisions_ghosts(dt)
             self.handle_collisions_pacgums()
             if self.frightened_mode:

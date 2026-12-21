@@ -26,16 +26,40 @@ class Dimension:
         pixel_y = int(self.maze_y + y * self.cell_height)
         return (pixel_x, pixel_y)
 
-    def get_rectangle_coordinates(
+    def player_dimensions(self, player):
+        if player.current_pixel_x is None or player.current_pixel_y is None:
+            px, py = player.position
+            player.current_pixel_x = self.maze_x + px * self.cell_width
+            player.current_pixel_y = self.maze_y + py * self.cell_height
+            player.target_pixel_x = player.current_pixel_x
+            player.target_pixel_y = player.current_pixel_y
+    
+
+    def get_rectangle_coordinates_player(
             self, position: tuple[int, int], scale: float
             ) -> tuple[tuple[int, int], tuple[int, int]]:
         """ Return ((x_min, y_min), (x_max, y_max)) coordinates of rectable,
             calculated from start pixels and scale
         """
-        x_min, y_min = self.grid_to_screen(position)
-        x_max = int(x_min + self.cell_width * scale)
-        y_max = int(y_min + self.cell_height * scale)
-        return ((x_min, y_min), (x_max, y_max))
+        x_min, y_min = position
+        x_min_centered = x_min + ((self.cell_width - self.cell_width * scale) / 2)
+        y_min_centered = y_min + ((self.cell_height - self.cell_height * scale) / 2)
+        x_max = x_min_centered + self.cell_width * scale
+        y_max = y_min_centered + self.cell_height * scale
+        return ((x_min_centered, y_min_centered), (x_max, y_max))
+
+    def get_rectangle_coordinates_character(
+                self, position: tuple[int, int], scale: float
+                ) -> tuple[tuple[int, int], tuple[int, int]]:
+            """ Return ((x_min, y_min), (x_max, y_max)) coordinates of rectable,
+                calculated from start pixels and scale
+            """
+            x_min, y_min = self.grid_to_screen(position)
+            x_min_centered = x_min + ((self.cell_width - self.cell_width * scale) / 2)
+            y_min_centered = y_min + ((self.cell_height - self.cell_height * scale) / 2)
+            x_max = x_min_centered + self.cell_width * scale
+            y_max = y_min_centered + self.cell_height * scale
+            return ((x_min_centered, y_min_centered), (x_max, y_max))
 
     def get_maze_dimensions(self, maze, WIDTH, HEIGHT):
         TOP_MARGIN = 90

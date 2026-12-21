@@ -63,14 +63,13 @@ class Level:
                 break
         return (center_x + direction.value[0], center_y + direction.value[1])
 
-    def handle_player_direction(self, direction: Direction) -> int:
+    def handle_player_direction(self, direction: Direction) -> None:
         """ Forward player input to Player,
             Collect pacgums and return collected points
         """
         self.player.requested_direction = direction
         self.player.try_move(
             self.player.requested_direction, self.maze_wrapper)
-        return (None, 0)
 
     def place_pacgums(self) -> dict[str, list]:
         """Place ordinary pacgums on eligible tiles and super pacgums
