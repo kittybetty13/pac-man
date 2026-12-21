@@ -15,6 +15,8 @@ class Player:
         self.initial_direction = Direction.N
         self.requested_direction: Direction | None = None
         self.current_direction = self.initial_direction
+        self.initial_pixel_x = None
+        self.initial_pixel_y = None
         self.current_pixel_x = None
         self.current_pixel_y = None
         self.target_pixel_x = None
@@ -27,9 +29,15 @@ class Player:
     
     def reset_player(self) -> None:
         """ place Pac-Man at the starting tile after losing a life """
+        self.current_pixel_x = self.initial_pixel_x 
+        self.current_pixel_y = self.initial_pixel_y
+        self.target_pixel_x = self.initial_pixel_x 
+        self.target_pixel_y = self.initial_pixel_y
+        self.is_moving = False
         self.position = self.initial_position
         self.current_direction = self.initial_direction
         self.requested_direction = None
+        
 
     def get_position(self) -> tuple[int, int]:
         """ expose the current grid position to Level and UI """

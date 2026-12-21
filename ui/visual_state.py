@@ -16,7 +16,7 @@ class VisualState:
         self.maze_height = dimensions.maze_height
         self.maze_x = dimensions.maze_x
         self.maze_y = dimensions.maze_y
-
+        self.grid_to_screen = dimensions.grid_to_screen
 
     def move_player(self, player: Player, dt):
         # print("is_moving param", is_moving)
@@ -70,22 +70,13 @@ class VisualState:
 
     def  move_ghosts(self, dt):
         ghosts = self.game.level_manager.current_level.ghosts
-        for name, ghost in ghosts.items():
-            target_ghost_x, target_ghost_y = self.grid_to_screen(ghost.position)
-            if name not in self.ghosts_visual:
-                self.ghosts_visual[name] = {
-                    "x": target_ghost_x,
-                    "y": target_ghost_y,
-                    "target_x": target_ghost_x,
-                    "target_y": target_ghost_y
-                }
-        
-            visual = self.ghosts_visual.get(name)
-            
-            visual['target_x'] = target_ghost_x
-            visual['target_y'] = target_ghost_y
-            dx = visual['target_x'] - visual.get("x")
-            dy = visual['target_y'] - visual.get("y")
+        for ghost in ghosts.values():
+            # if ghost.ghost_type == "blinky":
+                # print("ghost_position", ghost.position)
+            # print("move", ghost.current_pixel_x)
+            ghost.target_pixel_x, ghost.target_pixel_y = self.grid_to_screen(ghost.position)
+            dx = ghost.target_pixel_x - ghost.current_pixel_x
+            dy = ghost.target_pixel_y - ghost.current_pixel_y
             
             distance = (dx ** 2 + dy ** 2) ** 0.5
             
@@ -97,6 +88,6 @@ class VisualState:
 
                 step = min(speed * dt, distance)
                 
-                visual["x"] += (dx / distance) * step
-                visual["y"] += (dy / distance) * step
+                ghost.current_pixel_x += (dx / distance) * step
+                ghost.current_pixel_y += (dy / distance) * step
         # print(self.ghosts_visual)

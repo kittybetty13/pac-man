@@ -90,7 +90,7 @@ class Game:
             self.game_state = GAMESTATE.PLAYING
 
         if self.level_manager.current_level is not None:
-            # self.level_manager.current_level.update(dt)
+            self.level_manager.current_level.update(dt)
             self.handle_collisions_ghosts(dt)
             self.handle_collisions_pacgums()
             if self.frightened_mode:
@@ -113,7 +113,7 @@ class Game:
                 self.game_state = GAMESTATE.LOST_LIFE
                 self.level_manager.current_level.player.reset_player()
                 for g in self.level_manager.current_level.ghosts.values():
-                    g.position = g.corner
+                    g.reset_ghost()
 
             elif ghost.mode == GHOST_MODE.EATEN:
                 if self.eaten_time_elapsed >= self.eaten_time_duration:

@@ -34,7 +34,22 @@ class Ghost:
         self.move_timer = 0
         self.move_interval = move_interval
         self.current_target: tuple[int, int] | None = None
+        self.initial_pixel_x = None
+        self.initial_pixel_y = None
+        self.current_pixel_x = None
+        self.current_pixel_y = None
+        self.target_pixel_x = None
+        self.target_pixel_y = None
 
+    def reset_ghost(self) -> None:
+        """ Reset Ghost in inital position """
+        print("inital", self.initial_pixel_x)
+        self.current_pixel_x = self.initial_pixel_x
+        # print(self.current_pixel_x)
+        self.current_pixel_y = self.initial_pixel_y
+        self.target_pixel_x = self.initial_pixel_x
+        self.target_pixel_y = self.initial_pixel_y
+        self.position = self.corner
     def get_target(
             self, player: Player, blinky_position: tuple[int, int]
             ) -> tuple[int, int]:

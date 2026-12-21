@@ -13,9 +13,9 @@ class CharacterRenderer:
         self.frightened_mode = game.frightened_mode
         self.player_imgs = self.load_pacman_imgs()
         self.ghosts_img = self.get_ghosts_imgs()
+        self.frighten_ghosts_img = self.get_fri_ghosts_imgs()
         self.ghosts = game.level_manager.current_level.ghosts
         self.grid_to_screen = dimensions.grid_to_screen
-        self.ghosts_visual = {}
         
     def draw_player(self, player, screen):
         imgs_path = "imgs/"
@@ -41,17 +41,7 @@ class CharacterRenderer:
                     screen.set_at((px, py), (255, 192, 0))
 
        
-    def ghosts_visual_initial(self):
-        for name, ghost in self.ghosts.items():
-            target_ghost_x, target_ghost_y = self.grid_to_screen(ghost.position)
-            if name not in self.ghosts_visual:
-                self.ghosts_visual[name] = {
-                    "x": target_ghost_x,
-                    "y": target_ghost_y,
-                    "target_x": target_ghost_x,
-                    "target_y": target_ghost_y
-                }
-        return self.ghosts_visual
+    
 
     def draw_ghost(self, screen, ghost_name):
         ghost = self.game.level_manager.current_level.ghosts.get(ghost_name)
@@ -90,19 +80,8 @@ class CharacterRenderer:
                     self.reset_eaten_ghost(ghost.corner, ghost.ghost_type)
                 new_img.set_at((px, py), color)
 
-        visual = self.ghosts_visual.get(ghost_name)
-        if visual is None:
-            target_ghost_x, target_ghost_y = self.grid_to_screen(ghost.position)
-            self.ghosts_visual[ghost_name] = {
-                "x": target_ghost_x,
-                "y": target_ghost_y,
-                "target_x": target_ghost_x,
-                "target_y": target_ghost_y
-            }
-        visual = self.ghosts_visual.get(ghost_name)
-        
-        draw_x = int(visual["x"] + (self.cell_width - new_w) / 2)
-        draw_y = int(visual["y"] + (self.cell_height - new_h) / 2)
+        draw_x = int(ghost.current_pixel_x + (self.cell_width - new_w) / 2)
+        draw_y = int(ghost.current_pixel_y + (self.cell_height - new_h) / 2)
 
         screen.blit(new_img, (draw_x, draw_y))
        

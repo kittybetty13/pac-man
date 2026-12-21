@@ -117,51 +117,51 @@ class GameUI:
     #     pygame.quit()
     #     sys.exit()
 
-    # def reset_visual_pos(self, player, ghosts):
-    #     self.game.collided_ghosts = []
-    #     x, y = self.grid_to_screen(player.position)
+    def reset_visual_pos(self, player, ghosts):
+        self.game.collided_ghosts = []
+        x, y = self.grid_to_screen(player.position)
  
-    #     self.player_pixel_x = x
-    #     self.player_pixel_y = y
-    #     self.target_pixel_x = x
+        self.player_pixel_x = x
+        self.player_pixel_y = y
+        self.target_pixel_x = x
         
-    #     self.target_pixel_y = y
+        self.target_pixel_y = y
 
-    #     for name, ghost in ghosts.items():
-    #         gx, gy = self.grid_to_screen(ghost.position)
-    #         self.ghosts_visual[name] = {
-    #             "x": gx,
-    #             "y": gy,
-    #             "target_x": gx,
-    #             "target_y": gy
-    #         }
+        for name, ghost in ghosts.items():
+            gx, gy = self.grid_to_screen(ghost.position)
+            self.ghosts_visual[name] = {
+                "x": gx,
+                "y": gy,
+                "target_x": gx,
+                "target_y": gy
+            }
         
-    #     self.is_moving = False
-    #     self.has_started = False
-    #     player.requested_direction = None
+        self.is_moving = False
+        self.has_started = False
+        player.requested_direction = None
 
-    # def reset_eaten_ghost(self, ghost_corner, ghost_name):
-    #     x, y = self.grid_to_screen(ghost_corner)
-    #     self.ghosts_visual[ghost_name] = {
-    #         "x": x,
-    #         "y": y,
-    #         "target_x": x,
-    #         "target_y": y
-    #     }
+    def reset_eaten_ghost(self, ghost_corner, ghost_name):
+        x, y = self.grid_to_screen(ghost_corner)
+        self.ghosts_visual[ghost_name] = {
+            "x": x,
+            "y": y,
+            "target_x": x,
+            "target_y": y
+        }
     
 
-    # def get_screen_dimension(self) -> tuple[int, int]:
-    #     root = Tk()
-    #     width = root.winfo_screenwidth()
-    #     height = root.winfo_screenheight()
-    #     return (width, height)
+    def get_screen_dimension(self) -> tuple[int, int]:
+        root = Tk()
+        width = root.winfo_screenwidth()
+        height = root.winfo_screenheight()
+        return (width, height)
 
-    # def grid_to_screen(self, position):
-    #     x, y = position
+    def grid_to_screen(self, position):
+        x, y = position
         
-    #     pixel_x = int(self.maze_x + x * self.cell_width)
-    #     pixel_y = int(self.maze_y + y * self.cell_height)
-    #     return (pixel_x, pixel_y)
+        pixel_x = int(self.maze_x + x * self.cell_width)
+        pixel_y = int(self.maze_y + y * self.cell_height)
+        return (pixel_x, pixel_y)
     
     def check_collision(self, player, ghosts):
         x, y = self.grid_to_screen(player.position)

@@ -12,7 +12,7 @@ class Dimension:
         self.maze_height = None
         self.maze_x = None
         self.maze_y = None
-    
+        # self.ghosts = ghosts
     def get_screen_dimension(self) -> tuple[int, int]:
         root = Tk()
         width = root.winfo_screenwidth()
@@ -27,13 +27,32 @@ class Dimension:
         return (pixel_x, pixel_y)
 
     def player_dimensions(self, player):
-        if player.current_pixel_x is None or player.current_pixel_y is None:
-            px, py = player.position
-            player.current_pixel_x = self.maze_x + px * self.cell_width
-            player.current_pixel_y = self.maze_y + py * self.cell_height
-            player.target_pixel_x = player.current_pixel_x
-            player.target_pixel_y = player.current_pixel_y
-    
+        # if player.current_pixel_x is None or player.current_pixel_y is None:
+        px, py = self.grid_to_screen(player.position)
+        player.initial_pixel_x = px
+        player.initial_pixel_y = py
+        player.current_pixel_x = px
+        player.current_pixel_y = py
+        player.target_pixel_x = px
+        player.target_pixel_y = py
+
+    def ghosts_initial(self, ghosts):
+        for  ghost in ghosts.values():
+            # print(ghost.position)
+            # print(f"in dimension: {ghost}")
+            gx, gy = self.grid_to_screen(ghost.position)
+            # print(gx, gy)
+            # current_ghost_x, current_ghost_y = self.grid_to_screen(ghost.position)
+            ghost.intial_pixel_x = gx
+            # print(ghost.ghost_type, ghost.intial_pixel_x)
+            ghost.inital_pixel_y = gy
+            
+            ghost.current_pixel_x = gx
+            
+            ghost.current_pixel_y = gy
+            ghost.target_pixel_x = gx
+            ghost.target_pixel_y = gy 
+            
 
     def get_rectangle_coordinates_player(
             self, position: tuple[int, int], scale: float

@@ -23,6 +23,7 @@ class GameUI:
         self.game = game
         self.game.start()
         self.maze = game.level_manager.current_level.maze
+        self.ghosts = game.level_manager.current_level.ghosts
         
         self.pacgums = self.game.level_manager.current_level.pacgums_positions
         self.super_pacgums = self.pacgums.get("super_pacgums_tiles")
@@ -40,16 +41,16 @@ class GameUI:
         running = True
         width, height = self.dimensions.get_screen_dimension()
         self.dimensions.get_maze_dimensions(self.maze, width, height)
-        self.dimensions.player_dimensions(self.player)    
-        self.game.dimensions = self.dimensions    
+        self.game.dimensions = self.dimensions
+        self.dimensions.player_dimensions(self.player)
+        self.dimensions.ghosts_initial(self.ghosts) 
+            
         screen = pygame.display.set_mode((width, height))
         render = Render(screen, self.game, self.maze, self.dimensions, self.player)
         input_handler = InputHandler()
         hud = HudRender(screen, width, height, self.game)
         visual = VisualState(self.dimensions, self.game)
-        # print(self.dimensions.target_pixel_y)
-        # return
-        # render.draw()
+    
    
     # 
     #     pixel_player_dimension = render.dimensions()
@@ -71,8 +72,14 @@ class GameUI:
     #     #     running = False
     #     self.get_ghosts_imgs()
     #     self.get_fri_ghosts_imgs()
-    
+        for name, ghost in self.ghosts.items():
+            # print(f"in game ui {ghost}")
+            print(f"{name}, px_inital = {ghost.initial_pixel_x}")
+            print(f"{name}, py_inital = {ghost.initial_pixel_y}")
         while running:
+            # for name, ghost in self.ghosts.items():
+            #     if ghost.ghost_type == "blinky":
+            #         print(ghost.position)
             
             # if self.game.game_state == GAMESTATE.GAMEOVER:
             #     running = False
@@ -102,7 +109,7 @@ class GameUI:
             
 
 
-    #         self.move_ghosts(dt)
+            visual.move_ghosts(dt)
 
 
     #         self.pacgums = self.game.level_manager.current_level.pacgums_positions
