@@ -1,4 +1,5 @@
 from tkinter import Tk
+from engine.ghost import Ghost
 
 class Dimension:
     def __init__(self):
@@ -36,23 +37,15 @@ class Dimension:
         player.target_pixel_x = px
         player.target_pixel_y = py
 
-    def ghosts_initial(self, ghosts):
-        for  ghost in ghosts.values():
-            # print(ghost.position)
-            # print(f"in dimension: {ghost}")
+    def ghosts_initial(self, ghosts: dict[str, Ghost]):
+        for ghost in ghosts.values():
             gx, gy = self.grid_to_screen(ghost.position)
-            # print(gx, gy)
-            # current_ghost_x, current_ghost_y = self.grid_to_screen(ghost.position)
-            ghost.intial_pixel_x = gx
-            # print(ghost.ghost_type, ghost.intial_pixel_x)
-            ghost.inital_pixel_y = gy
-            
+            ghost.initial_pixel_x = gx
+            ghost.initial_pixel_y = gy
             ghost.current_pixel_x = gx
-            
             ghost.current_pixel_y = gy
             ghost.target_pixel_x = gx
-            ghost.target_pixel_y = gy 
-            
+            ghost.target_pixel_y = gy
 
     def get_rectangle_coordinates_player(
             self, position: tuple[int, int], scale: float

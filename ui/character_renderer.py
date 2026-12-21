@@ -72,12 +72,13 @@ class CharacterRenderer:
             for px in range(new_w):
                 old_x = int(px * (256 / new_w)) + sprite_x
                 old_y = int(py * (256 / new_h)) + sprite_y
-                if ghost.mode == GHOST_MODE.NORMAL or ghost.mode == GHOST_MODE.EATEN:
+                if ghost.mode == GHOST_MODE.NORMAL:
                     color = self.normal_img_surface.get_at((old_x, old_y)) 
                 elif ghost.mode == GHOST_MODE.FRIGHTENED:
                     color = self.frighten_img_surface.get_at((old_x, old_y))
                 elif ghost.mode == GHOST_MODE.EATEN:
-                    self.reset_eaten_ghost(ghost.corner, ghost.ghost_type)
+                    color = self.normal_img_surface.get_at((old_x, old_y)) 
+                    # color = (0, 0, 0, 0)
                 new_img.set_at((px, py), color)
 
         draw_x = int(ghost.current_pixel_x + (self.cell_width - new_w) / 2)

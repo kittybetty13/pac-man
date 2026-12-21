@@ -44,7 +44,6 @@ class GameUI:
         self.game.dimensions = self.dimensions
         self.dimensions.player_dimensions(self.player)
         self.dimensions.ghosts_initial(self.ghosts) 
-            
         screen = pygame.display.set_mode((width, height))
         render = Render(screen, self.game, self.maze, self.dimensions, self.player)
         input_handler = InputHandler()
@@ -72,19 +71,18 @@ class GameUI:
     #     #     running = False
     #     self.get_ghosts_imgs()
     #     self.get_fri_ghosts_imgs()
-        for name, ghost in self.ghosts.items():
-            # print(f"in game ui {ghost}")
-            print(f"{name}, px_inital = {ghost.initial_pixel_x}")
-            print(f"{name}, py_inital = {ghost.initial_pixel_y}")
+        
         while running:
             # for name, ghost in self.ghosts.items():
             #     if ghost.ghost_type == "blinky":
             #         print(ghost.position)
             
-            # if self.game.game_state == GAMESTATE.GAMEOVER:
-            #     running = False
-            #     GameOverMenu(screen, width, height, self.game).draw_menu()
-            #     continue
+            if self.game.game_state == GAMESTATE.GAMEOVER:
+                running = False
+                GameOverMenu(screen, width, height, self.game).draw_menu()
+                continue
+            # elif self.game.game_state == GAMESTATE.LOST_LIFE:
+
             
             self.frightened_mode = self.game.frightened_mode
             if self.frightened_mode != self.last_frightened_mode:

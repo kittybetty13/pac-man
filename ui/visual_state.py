@@ -69,14 +69,23 @@ class VisualState:
             distance -= pixels_to_move
 
     def  move_ghosts(self, dt):
+        from engine.ghost import GHOST_MODE
         ghosts = self.game.level_manager.current_level.ghosts
         for ghost in ghosts.values():
+
+
             # if ghost.ghost_type == "blinky":
                 # print("ghost_position", ghost.position)
             # print("move", ghost.current_pixel_x)
+
             ghost.target_pixel_x, ghost.target_pixel_y = self.grid_to_screen(ghost.position)
             dx = ghost.target_pixel_x - ghost.current_pixel_x
+            # if ghost.ghost_type == "clyde":
+            #     print("dx", dx)
+
             dy = ghost.target_pixel_y - ghost.current_pixel_y
+            # if ghost.ghost_type == "clyde":
+            #     print("dy", dy)
             
             distance = (dx ** 2 + dy ** 2) ** 0.5
             
@@ -90,4 +99,4 @@ class VisualState:
                 
                 ghost.current_pixel_x += (dx / distance) * step
                 ghost.current_pixel_y += (dy / distance) * step
-        # print(self.ghosts_visual)
+            # print(self.ghosts_visual)

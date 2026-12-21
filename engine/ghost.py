@@ -40,16 +40,20 @@ class Ghost:
         self.current_pixel_y = None
         self.target_pixel_x = None
         self.target_pixel_y = None
+        self.eaten_time: float = 0
+        self.eaten_time_duration: float = 3.0
 
     def reset_ghost(self) -> None:
         """ Reset Ghost in inital position """
-        print("inital", self.initial_pixel_x)
         self.current_pixel_x = self.initial_pixel_x
-        # print(self.current_pixel_x)
         self.current_pixel_y = self.initial_pixel_y
         self.target_pixel_x = self.initial_pixel_x
         self.target_pixel_y = self.initial_pixel_y
         self.position = self.corner
+        if self.eaten_time >= self.eaten_time_duration:
+            self.eaten_time = 0
+            self.mode = GHOST_MODE.NORMAL
+
     def get_target(
             self, player: Player, blinky_position: tuple[int, int]
             ) -> tuple[int, int]:
@@ -173,6 +177,8 @@ class Ghost:
                       Direction.W,
                       Direction.S
                       ]
+        if self.mode == GHOST_MODE.EATEN:
+            return
         self.move_timer += dt
         new_target = self.get_target(player, blinky_position)
         if not self.path or new_target != self.current_target or \

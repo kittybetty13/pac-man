@@ -1,6 +1,6 @@
 from engine.level import LevelManager
 from engine.maze_wrapper import Direction
-from engine.ghost import GHOST_MODE
+from engine.ghost import GHOST_MODE, Ghost
 from enum import Enum
 from ui.dimensions import Dimension
 
@@ -27,9 +27,10 @@ class Game:
         self.frightened_elapsed: float = 0
         self.game_state: GAMESTATE = GAMESTATE.PLAYING
         self.life_lost: bool = False
-        self.eaten_time_elapsed: float = 0
-        self.eaten_time_duration: float = 3.0
+        
+        
         self.dimensions: Dimension = None
+        self.eaten_ghosts: Ghost = []
         # self.ghosts = self.level_manager.current_level.ghosts
         # self.player = self.level_manager.current_level.player
 
@@ -50,10 +51,11 @@ class Game:
             self.level_manager.current_level.handle_player_direction(direction)
 
     def check_collisions(self, character_position):
+        scale = 0.5
         player_min_pix, player_max_pix = self.dimensions.get_rectangle_coordinates_player(
             (self.level_manager.current_level.player.current_pixel_x, self.level_manager.current_level.player.current_pixel_y)
-            , 0.2)
-        char_min_pix, char_max_pix = self.dimensions.get_rectangle_coordinates_character(character_position, 0.2)
+            , scale)
+        char_min_pix, char_max_pix = self.dimensions.get_rectangle_coordinates_character(character_position, scale)
         px_min, py_min = player_min_pix
         px_max, py_max = player_max_pix
 
@@ -62,6 +64,7 @@ class Game:
         return px_min < cx_max and cx_min < px_max and py_min < cy_max and cy_min < py_max
 
     def get_collided_ghosts(self):
+
         return [
             ghost for ghost in self.level_manager.current_level.ghosts.values()
             if self.check_collisions(ghost.position)
@@ -93,6 +96,16 @@ class Game:
             self.level_manager.current_level.update(dt)
             self.handle_collisions_ghosts(dt)
             self.handle_collisions_pacgums()
+            eaten_ghosts = self.eaten_ghosts.copy()
+            for ghost in eaten_ghosts:
+                ghost.eaten_time += dt
+                print(ghost.eaten_time)
+                
+                if ghost.eaten_time >= ghost.eaten_time_duration:
+                    
+                    self.eaten_ghosts.remove(ghost)
+                    ghost.reset_ghost()
+                    
             if self.frightened_mode:
                 self.frightened_elapsed += dt
                 if self.frightened_elapsed >= self.frightened_duration:
@@ -106,9 +119,13 @@ class Game:
         for ghost in collided_ghosts:
             if ghost.mode == GHOST_MODE.FRIGHTENED:
                 ghost.mode = GHOST_MODE.EATEN
-                self.eaten_time_elapsed += dt
+                # ghost.reset_ghost()
+                
+                if ghost not in self.eaten_ghosts:
+                    self.eaten_ghosts.append(ghost)
                 self.score += self.config["points_per_ghost"]
-            elif not self.frightened_mode and ghost.mode == GHOST_MODE.NORMAL:
+            elif ghost.mode == GHOST_MODE.NORMAL:
+                # print("im normal")
                 self.lives -= 1
                 self.game_state = GAMESTATE.LOST_LIFE
                 self.level_manager.current_level.player.reset_player()
@@ -116,11 +133,7 @@ class Game:
                     g.reset_ghost()
 
             elif ghost.mode == GHOST_MODE.EATEN:
-                if self.eaten_time_elapsed >= self.eaten_time_duration:
-                    self.eaten_time_elapsed = 0
-                    ghost.mode = GHOST_MODE.NORMAL
-                    # print(ghost.mode)
-                    ghost.position = ghost.corner
+                ghost.reset_ghost()
 
     def handle_collisions_pacgums(self):
         pacgums_positions = self.get_collided_pacgums_positions()
@@ -145,5 +158,5 @@ class Game:
         self.frightened_mode = False
         self.frightened_elapsed = 0
         for ghost in self.level_manager.current_level.ghosts.values():
-            if ghost.mode == GHOST_MODE.FRIGHTENED:
+            if ghost.mode == GHOST_MODE.FRIGHTENED or ghost.mode == GHOST_MODE.EATEN:
                 ghost.mode = GHOST_MODE.NORMAL
