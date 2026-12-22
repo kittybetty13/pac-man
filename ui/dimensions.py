@@ -67,7 +67,7 @@ class Dimension:
             return ((x_min_centered, y_min_centered), (x_max, y_max))
 
     def get_maze_dimensions(self, maze: list[list[int]], width: int, height: int):
-        TOP_MARGIN = 90
+        TOP_MARGIN = 150
         BOTTOM_MARGIN = 70
         # SIDES_MARGIN = 0
         ROWS = len(maze)
@@ -79,10 +79,7 @@ class Dimension:
         cell_size = min(available_width // COLS, available_height // ROWS)
         self.cell_height = cell_size
         self.cell_width = cell_size
-        # self.cell_height = available_height / ROWS
-        # self.cell_width = available_width / COLS
-        # self.cell_height = available_height // ROWS
-        # self.cell_width = available_width // COLS
+   
         self.maze_width_pixels = self.cell_width * COLS
         self.maze_height_pixels = self.cell_height * ROWS
 
