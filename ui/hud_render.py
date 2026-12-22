@@ -71,7 +71,7 @@ class HudRender:
 
     def draw_level(self) -> None:
         color = (255, 255, 255)
-        text = f"LEVEL:{self.game.level_manager.level_count}"
+        text = f"LEVEL:{self.game.level_manager.level_count + 1}"
         self.draw_text(text, color, 5, 900)
 
     def draw_remain_time(self) -> None:

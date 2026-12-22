@@ -31,8 +31,7 @@ class Game:
         self.frightened_elapsed: float = 0
         self.game_state: GAMESTATE = None
         self.life_lost: bool = False
-        
-        
+
         self.dimensions: Dimension = None
         self.eaten_ghosts: Ghost = []
         # self.ghosts = self.level_manager.current_level.ghosts
@@ -44,7 +43,6 @@ class Game:
         self.score = 0
         self.lives = self.config["lives"]
         self.level_manager.start_first_level()
-
 
     def handle_player_direction(self, direction: Direction) -> None:
         """ Forward a direction command to the current player """
@@ -94,16 +92,11 @@ class Game:
         ]
 
     def update(self, dt) -> None:
-        
         if self.lives <= 0 or self.level_manager.current_level.level_elapsed_time >= self.config["level_max_time"]:
             self.game_state = GAMESTATE.GAMEOVER
             return
-        if self.game_state == GAMESTATE.WIN_LEVEL:
-            if self.level_manager.has_more_levels():
-                self.level_manager.load_next_level()
-                self.game_state = GAMESTATE.PLAYING
-                return
-        elif self.lives > 0:
+
+        if self.lives > 0:
             self.game_state = GAMESTATE.PLAYING
 
         if self.level_manager.current_level is not None:
@@ -123,8 +116,8 @@ class Game:
                     self.deactivate_frightened_mode()
 
     def handle_collisions_ghosts(self, dt):
-        if self.game_state == GAMESTATE.WIN_LEVEL:
-            return
+        # if self.game_state == GAMESTATE.WIN_LEVEL:
+        #     return
         collided_ghosts = self.get_collided_ghosts()
 
         if not collided_ghosts:
@@ -151,9 +144,11 @@ class Game:
 
     def handle_collisions_pacgums(self):
         if self.level_manager.current_level.collected_pacgums == self.level_manager.current_level.pacgum_num:
-            # print("collected")
+            # print(self.level_manager.current_level.collected_pacgums)
+            print(f"collected {self.level_manager.current_level.collected_pacgums}")
             self.game_state = GAMESTATE.WIN_LEVEL
-            return
+            self.level_manager.current_level.collected_pacgums = 0
+
         pacgums = self.get_collided_pacgums()
         super_pacgums = self.get_collided_superpacgums()
         for pacgum in pacgums:

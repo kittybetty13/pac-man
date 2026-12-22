@@ -6,7 +6,7 @@ from ui.dimensions import Dimension
 from engine.game import Game
 import pygame
 
-class Render:
+class LevelRenderer:
     def __init__(
         self,
         screen: pygame.Surface,
