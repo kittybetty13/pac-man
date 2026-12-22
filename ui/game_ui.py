@@ -69,8 +69,8 @@ class GameUI:
             last = time.perf_counter()
         
         while running:
-            print(self.game.game_state)
-            print(self.game.level_manager.level_count)
+            # print(self.game.game_state)
+            # print(self.game.level_manager.level_count)
             # print(self.game.game_state)
             # print(self.game.level_manager.current_level.level_elapsed_time)
             if self.game.game_state == GAMESTATE.GAMEOVER:
@@ -78,7 +78,7 @@ class GameUI:
                 GameOverMenu(screen, self.screen_width, self.screen_height, self.game).draw_menu()
                 continue
             if self.game.game_state == GAMESTATE.WIN_LEVEL:
-                print("win")
+                # print("win")
                 self.init_level()
 
 
@@ -109,7 +109,7 @@ class GameUI:
             pygame.display.flip()
             elapsed_time = time.perf_counter() - now
             if elapsed_time < frame_time:
-                time.sleep(frame_time - elapsed_time - 0.5)
+                time.sleep(frame_time - elapsed_time)
         pygame.quit()
         sys.exit()
     

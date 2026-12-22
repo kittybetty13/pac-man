@@ -96,7 +96,7 @@ class GameOverMenu:
                 mouse_x, mouse_y = event.pos
                 if mouse_x >= replay_x and mouse_x <= replay_width and mouse_y >= replay_y and mouse_y <= replay_height:
                     running = False
-                    print("restart enter")
+                    # print("restart enter")
                     self.game.game_state = GAMESTATE.PLAYING
                 if mouse_x >= exit_x and mouse_x <= exit_width and mouse_y >= exit_y and mouse_y <= exit_height:
                     running = False

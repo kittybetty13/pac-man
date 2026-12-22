@@ -86,7 +86,7 @@ class CharacterRenderer:
                 else:
                     color = (0,0,0,0)
                 new_img.set_at((px, py), color)
-        print(ghost.current_pixel_x)
+        # print(ghost.current_pixel_x)
         draw_x = int(ghost.current_pixel_x + (self.cell_width - new_w) / 2)
         draw_y = int(ghost.current_pixel_y + (self.cell_height - new_h) / 2)
 

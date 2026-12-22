@@ -150,7 +150,7 @@ class Game:
 
     def handle_collisions_pacgums(self):
         if self.level_manager.current_level.collected_pacgums == self.level_manager.current_level.pacgum_num:
-            print("collected")
+            # print("collected")
             self.game_state = GAMESTATE.WIN_LEVEL
             return
         pacgums = self.get_collided_pacgums()
