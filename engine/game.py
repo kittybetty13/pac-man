@@ -12,6 +12,7 @@ class GAMESTATE(Enum):
     GAMEOVER = "Game over"
     WIN_LEVEL = "Win_level"
     WIN = "Win"
+    PAUSED = "paused"
 
 
 class Game:
@@ -32,6 +33,7 @@ class Game:
         self.life_lost: bool = False
         self.cheat_mode: bool = False
         self.level_skip: bool = False
+        self.paused: bool = False
 
         self.dimensions: Dimension = None
         self.eaten_ghosts: Ghost = []
@@ -98,12 +100,21 @@ class Game:
             self.game_state = GAMESTATE.GAMEOVER
             return
 
-        if self.lives > 0:
+        if self.paused:
+            self.game_state = GAMESTATE.PAUSED
+            self.level_manager.current_level.player.is_moving = False
+            for ghost in self.level_manager.current_level.ghosts.values():
+                ghost.is_moving = False
+            return
+        elif not self.paused and self.lives > 0:
             self.game_state = GAMESTATE.PLAYING
+            self.level_manager.current_level.player.is_moving = True
+            for ghost in self.level_manager.current_level.ghosts.values():
+                ghost.is_moving = True
 
         if self.level_manager.current_level is not None:
             self.level_manager.current_level.update(dt)
-            self.handle_collisions_ghosts(dt)
+            self.handle_collisions_ghosts()
             self.handle_collisions_pacgums()
             eaten_ghosts = self.eaten_ghosts.copy()
             for ghost in eaten_ghosts:
@@ -117,9 +128,8 @@ class Game:
                 if self.frightened_elapsed >= self.frightened_duration:
                     self.deactivate_frightened_mode()
 
-    def handle_collisions_ghosts(self, dt):
-        # if self.game_state == GAMESTATE.WIN_LEVEL:
-        #     return
+    def handle_collisions_ghosts(self):
+
         collided_ghosts = self.get_collided_ghosts()
 
         if not collided_ghosts:
@@ -175,3 +185,5 @@ class Game:
         for ghost in self.level_manager.current_level.ghosts.values():
             if ghost.mode == GHOST_MODE.FRIGHTENED or ghost.mode == GHOST_MODE.EATEN:
                 ghost.mode = GHOST_MODE.NORMAL
+
+    # def pause_game(self):

@@ -10,6 +10,7 @@ from ui.renderer import LevelRenderer
 from ui.dimensions import Dimension
 from ui.input_handler import InputHandler
 from ui.visual_state import VisualState
+from ui.pause_menu import PauseMenu
 
 
 class GameUI:
@@ -32,6 +33,11 @@ class GameUI:
         self.hud = HudRender(
             self.screen, self.screen_width, self.screen_height, self.game)
         self.init_level()
+        game_over_menu: GameOverMenu = GameOverMenu(
+                self.screen, self.screen_width, self.screen_height, self.game)
+        pause_menu = PauseMenu(
+            
+        )
 
     def init_level(self):
         self.maze = self.game.level_manager.current_level.maze
@@ -71,8 +77,7 @@ class GameUI:
         while running:
             if self.game.game_state == GAMESTATE.GAMEOVER:
                 running = False
-                GameOverMenu(
-                    self.screen, self.screen_width, self.screen_height, self.game).draw_menu()
+                .draw_menu()
                 continue
             if self.game.game_state == GAMESTATE.WIN_LEVEL or \
                     self.game.level_skip:
@@ -84,6 +89,10 @@ class GameUI:
                 else:
                     self.game.game_state = GAMESTATE.WIN
                     break
+            if self.game.game_state == GAMESTATE.PAUSED:
+                GameOverMenu(
+                    self.screen, self.screen_width, self.screen_height, self.game).draw_menu()
+                
 
             self.frightened_mode = self.game.frightened_mode
             if self.frightened_mode != self.last_frightened_mode:

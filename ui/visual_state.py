@@ -59,12 +59,16 @@ class VisualState:
             distance -= pixels_to_move
 
     def  move_ghosts(self, dt: float) -> None:
+        
         ghosts = self.game.level_manager.current_level.ghosts
 
         for ghost in ghosts.values():
+            if not ghost.is_moving:
+                return
             ghost.target_pixel_x, ghost.target_pixel_y = self.grid_to_screen(ghost.position)
             dx = ghost.target_pixel_x - ghost.current_pixel_x
             dy = ghost.target_pixel_y - ghost.current_pixel_y
+            
 
             distance = (dx ** 2 + dy ** 2) ** 0.5
             if distance > 0:

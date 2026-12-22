@@ -42,6 +42,7 @@ class Ghost:
         self.target_pixel_y = None
         self.eaten_time: float = 0
         self.eaten_time_duration: float = 3.0
+        self.is_moving: bool = False
 
     def reset_ghost(self) -> None:
         """ Reset Ghost in inital position """
