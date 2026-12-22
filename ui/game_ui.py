@@ -1,21 +1,17 @@
-import os
 import sys
 import time
-from tkinter import Tk
-
 import pygame
-
 from engine.game import Game, GAMESTATE
-from engine.maze_wrapper import Direction
 from engine.player import Player
 from ui.draw_menu import DrawMenu
 from ui.hud_render import HudRender
-from engine.ghost import Ghost, GHOST_MODE
 from ui.game_over_menu import GameOverMenu
 from ui.renderer import LevelRenderer
 from ui.dimensions import Dimension
 from ui.input_handler import InputHandler
 from ui.visual_state import VisualState
+
+
 class GameUI:
     """Manage the game graphical interface, using pygame"""
 
@@ -23,7 +19,6 @@ class GameUI:
         self.game = game
         self.dimensions: Dimension = Dimension()
         self.init_game()
-        
 
     def init_game(self):
         self.game.start()
@@ -55,14 +50,12 @@ class GameUI:
             self.screen, self.game, self.maze, self.dimensions, self.player)
         self.input_handler = InputHandler()
         self.visual = VisualState(self.dimensions, self.game)
-        self.level_render.create_maze_once(self.maze, self.screen_width, self.screen_height)
-        self.game.frightened_mode = False
+        self.level_render.create_maze_once(
+            self.maze, self.screen_width, self.screen_height)
+        self.game.deactivate_frightened_mode()
         self.frightened_mode: bool = self.game.frightened_mode
-        
 
     def run_game(self) -> None:
-        
-        # self.init_game()
         pygame.init()
         running = False
         menu = DrawMenu(self.screen, self.screen_width, self.screen_height, self.game)
@@ -74,51 +67,36 @@ class GameUI:
         if self.game.game_state == GAMESTATE.PLAYING:
             running = True
             last = time.perf_counter()
-        
+
         while running:
-            # print(self.game.game_state)
-            # self.init_level()
-            
-            # print(self.game.game_state)
-            # print(self.game.level_manager.current_level.level_elapsed_time)
             if self.game.game_state == GAMESTATE.GAMEOVER:
                 running = False
-                GameOverMenu(self.screen, self.screen_width, self.screen_height, self.game).draw_menu()
+                GameOverMenu(
+                    self.screen, self.screen_width, self.screen_height, self.game).draw_menu()
                 continue
-            if self.game.game_state == GAMESTATE.WIN_LEVEL:
-                
+            if self.game.game_state == GAMESTATE.WIN_LEVEL or \
+                    self.game.level_skip:
+                self.game.level_skip = False
                 self.game.game_state = GAMESTATE.PLAYING
-                print("update win")
                 if self.game.level_manager.has_more_levels():
-                    print(f"has more {self.game.level_manager.level_count} {self.game.level_manager.levels_length}")
                     self.game.level_manager.load_next_level()
                     self.init_level()
-                    print(f" height {self.game.level_manager.current_level.height}")
                 else:
                     self.game.game_state = GAMESTATE.WIN
                     break
-                    
-            # if self.game.game_state == GAMESTATE.WIN_LEVEL:
-            #     print("win")
-            #     print(f"level count : {self.game.level_manager.level_count}")
-            #     
-            #     for ghost in self.game.level_manager.current_level.ghosts.values():
-            #         print(ghost.current_pixel_x)
-                
-                # break
-
 
             self.frightened_mode = self.game.frightened_mode
             if self.frightened_mode != self.last_frightened_mode:
-                self.level_render.create_maze_once(self.maze, self.screen_width, self.screen_height)
-            self.last_frightened_mode = self.frightened_mode 
+                self.level_render.create_maze_once(
+                    self.maze, self.screen_width, self.screen_height)
+            self.last_frightened_mode = self.frightened_mode
             now = time.perf_counter()
             dt = now - last
             last = now
             self.game.update(dt)
 
             events = pygame.event.get()
-            running = self.input_handler.handle_events(events, self.player)
+            running = self.input_handler.handle_events(events, self.game)
             self.visual.move_player(self.player, dt)
             self.screen.fill((0, 0, 0))
 
@@ -126,12 +104,10 @@ class GameUI:
             self.hud.draw_hud()
 
             self.visual.move_ghosts(dt)
-            
+
             pygame.display.flip()
             elapsed_time = time.perf_counter() - now
             if elapsed_time < frame_time:
                 time.sleep(frame_time - elapsed_time)
         pygame.quit()
         sys.exit()
-    
-   

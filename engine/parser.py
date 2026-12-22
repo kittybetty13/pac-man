@@ -31,8 +31,8 @@ DEFAULT_CONFIG: dict[str, object] = {
 
 class LevelConfig(BaseModel):
     """ Level Config class """
-    width: int = Field(default=DEFAULT_MAZE_SIZE, ge=14, le=25)
-    height: int = Field(default=DEFAULT_MAZE_SIZE, ge=14, le=25)
+    width: int = Field(default=DEFAULT_MAZE_SIZE, ge=14, le=30)
+    height: int = Field(default=DEFAULT_MAZE_SIZE, ge=14, le=30)
 
 
 class GameConfig(BaseModel):

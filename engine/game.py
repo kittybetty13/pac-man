@@ -30,6 +30,8 @@ class Game:
         self.frightened_elapsed: float = 0
         self.game_state: GAMESTATE = None
         self.life_lost: bool = False
+        self.cheat_mode: bool = False
+        self.level_skip: bool = False
 
         self.dimensions: Dimension = None
         self.eaten_ghosts: Ghost = []
@@ -91,7 +93,8 @@ class Game:
         ]
 
     def update(self, dt) -> None:
-        if self.lives <= 0 or self.level_manager.current_level.level_elapsed_time >= self.config["level_max_time"]:
+        if self.lives <= 0 or self.level_manager.current_level.\
+            level_elapsed_time >= self.config["level_max_time"]:
             self.game_state = GAMESTATE.GAMEOVER
             return
 
@@ -129,7 +132,7 @@ class Game:
                 if ghost not in self.eaten_ghosts:
                     self.eaten_ghosts.append(ghost)
                 self.score += self.config["points_per_ghost"]
-            elif ghost.mode == GHOST_MODE.NORMAL:
+            elif ghost.mode == GHOST_MODE.NORMAL and not self.cheat_mode:
                 # print("im normal")
                 self.lives -= 1
                 self.game_state = GAMESTATE.LOST_LIFE
@@ -142,11 +145,9 @@ class Game:
                 ghost.reset_ghost()
 
     def handle_collisions_pacgums(self):
-        if self.level_manager.current_level.collected_pacgums == self.level_manager.current_level.pacgum_num:
-            # print(self.level_manager.current_level.collected_pacgums)
-            print(f"collected {self.level_manager.current_level.collected_pacgums}")
+        if self.level_manager.current_level.collected_pacgums == self.\
+            level_manager.current_level.pacgum_num:
             self.game_state = GAMESTATE.WIN_LEVEL
-            self.level_manager.current_level.collected_pacgums = 0
 
         pacgums = self.get_collided_pacgums()
         super_pacgums = self.get_collided_superpacgums()

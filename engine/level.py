@@ -142,7 +142,6 @@ class LevelManager:
 
     def start_first_level(self) -> None:
         """create the first level with the fixed initial seed  """
-        print(self.levels_length)
         self.current_level = self.levels[self.level_count]
 
     def load_next_level(self) -> None:
@@ -150,7 +149,6 @@ class LevelManager:
             configuration and the required seed rule """
         self.level_count += 1
         self.current_level = self.levels[self.level_count]
-        
 
     def get_current_level(self) -> Level | None:
         """ Return the current level"""
