@@ -1,7 +1,7 @@
 from ui.characters import Characters
 import pygame
 from engine.game import Game, GAMESTATE
-
+from ui.draw_menu import DrawMenu
 class GameOverMenu:
     def __init__(self, screen: pygame.Surface, width, height, game: Game):
         self.screen: pygame.Surface = screen
@@ -24,6 +24,7 @@ class GameOverMenu:
             self.main_title()
             self.restart_title()
             self.quit_title()
+            self.back_menu_title()
             pygame.display.flip()
             
             
@@ -80,12 +81,20 @@ class GameOverMenu:
         scale = 8
         self.draw_text(text, color, scale, 550)
 
+    def back_menu_title(self):
+        text = "BACK TO MAIN MENU"
+        color = (255, 255, 255)
+        scale = 8
+        self.draw_text(text, color, scale, 700)
+
     def handle_events(self):
         text = "REPLAY"
         exit_text = "QUIT"
+        back_text = "BACK TO MAIN MENU"
         scale = 8
-        replay_x, replay_width, replay_y, replay_height = self.get_state_dimensions(text, scale, 550)
+        replay_x, replay_width, replay_y, replay_height = self.get_state_dimensions(text, scale, 400)
         exit_x, exit_width, exit_y, exit_height = self.get_state_dimensions(exit_text, scale, 550)
+        back_x, back_width, back_y, back_height = self.get_state_dimensions(back_text, scale, 700)
 
         
         running = True
@@ -95,10 +104,13 @@ class GameOverMenu:
             if event.type == pygame.MOUSEBUTTONDOWN:
                 mouse_x, mouse_y = event.pos
                 if mouse_x >= replay_x and mouse_x <= replay_width and mouse_y >= replay_y and mouse_y <= replay_height:
+                    self.game.game_state = GAMESTATE.REPLAY
                     running = False
-                    # print("restart enter")
-                    self.game.game_state = GAMESTATE.PLAYING
                 if mouse_x >= exit_x and mouse_x <= exit_width and mouse_y >= exit_y and mouse_y <= exit_height:
+                    self.game.game_state = GAMESTATE.GAMEOVER
+                    running = False
+                if mouse_x >= back_x and mouse_x <= back_width and mouse_y >= back_y and mouse_y <= back_height:
+                    self.game.game_state = GAMESTATE.BACK_TO_MENU
                     running = False
         return running
     
@@ -109,7 +121,7 @@ class GameOverMenu:
 
         text_x= (self.screen_width - total_text_width) // 2
         text_width = text_x + total_text_width
-        text_y = self.top_margin + top_margin
+        text_y = top_margin
         text_height =  text_y + 7 * scale
         
         return (text_x, text_width, text_y, text_height)

@@ -12,6 +12,8 @@ class GAMESTATE(Enum):
     GAMEOVER = "Game over"
     WIN_LEVEL = "Win_level"
     WIN = "Win"
+    REPLAY = "replay"
+    BACK_TO_MENU = "back_to_menu"
     PAUSED = "paused"
 
 
@@ -45,8 +47,10 @@ class Game:
             and start the first level """
         self.score = 0
         self.lives = self.config["lives"]
+        self.level_manager.reset()
         self.level_manager.start_first_level()
 
+        
     def handle_player_direction(self, direction: Direction) -> None:
         """ Forward a direction command to the current player """
         if self.level_manager.current_level is not None:
@@ -95,6 +99,9 @@ class Game:
         ]
 
     def update(self, dt) -> None:
+        if self.game_state == GAMESTATE.REPLAY:
+            self.level_manager.reset()
+            return
         if self.lives <= 0 or self.level_manager.current_level.\
             level_elapsed_time >= self.config["level_max_time"]:
             self.game_state = GAMESTATE.GAMEOVER

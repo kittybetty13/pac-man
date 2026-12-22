@@ -140,6 +140,11 @@ class LevelManager:
                     number=i, config=self.config, seed=0))
         # print(self.levels)
 
+    def reset(self):
+        self.level_count = 0
+        self.levels = []
+        self.create_all_level()
+        
     def start_first_level(self) -> None:
         """create the first level with the fixed initial seed  """
         self.current_level = self.levels[self.level_count]
