@@ -15,6 +15,7 @@ class GAMESTATE(Enum):
     REPLAY = "replay"
     BACK_TO_MENU = "back_to_menu"
     PAUSED = "paused"
+    RESUMED = "resumed"
 
 
 class Game:

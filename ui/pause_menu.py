@@ -23,7 +23,8 @@ class PauseMenu:
             running = self.handle_events()
             self.screen.fill((0, 0, 0))
             self.main_title()
-            self.restart_title()
+            self.main_menu_title()
+            self.resume_title()
             self.quit_title()
             pygame.display.flip()
 
@@ -58,7 +59,7 @@ class PauseMenu:
                             x = (col * scale) + dx + self.offset + start_x
                             y = (row * scale) + dy + start_y
                             self.screen.set_at((x, y), color)
-        
+
         self.offset += 6 * scale
 
     def main_title(self):
@@ -66,7 +67,7 @@ class PauseMenu:
         color = (255, 102, 255)
         scale = 12
         self.draw_text(text, color, scale, 250)
-    
+
     def resume_title(self):
         text = "RESUME"
         color = (255, 255, 255)
@@ -74,24 +75,24 @@ class PauseMenu:
         self.draw_text(text, color, scale, 400)
 
     def main_menu_title(self):
-        
-        color = (255, 255, 255)
-        scale = 8
-        self.draw_text(text, color, scale, 400)
-        
-    def quit_title(self):
-        text = "QUIT"
+        text = "GO BACK TO MAIN MENU"
         color = (255, 255, 255)
         scale = 8
         self.draw_text(text, color, scale, 550)
 
+    def quit_title(self):
+        text = "QUIT"
+        color = (255, 255, 255)
+        scale = 8
+        self.draw_text(text, color, scale, 700)
+
     def handle_events(self):
         resume_text = "REPLAY"
         exit_text = "QUIT"
-        main_text = "MAIN MENU"
+        main_text = "GO BACK TO MAIN MENU"
         scale = 8
-        resume_x, resume_width, resume_y, resume_height = self.get_state_dimensions(resume_text, scale, 550)
-        exit_x, exit_width, exit_y, exit_height = self.get_state_dimensions(main_text, scale, 550)
+        resume_x, resume_width, resume_y, resume_height = self.get_state_dimensions(resume_text, scale, 400)
+        exit_x, exit_width, exit_y, exit_height = self.get_state_dimensions(main_text, scale, 700)
         main_text_x, main_text_width, main_text_y, main_text_height = self.\
             get_state_dimensions(exit_text, scale, 550)
 
@@ -102,13 +103,15 @@ class PauseMenu:
             if event.type == pygame.MOUSEBUTTONDOWN:
                 mouse_x, mouse_y = event.pos
                 if mouse_x >= resume_x and mouse_x <= resume_width and mouse_y >= resume_y and mouse_y <= resume_height:
-                    running = True
+                    running = False
                     # print("restart enter")
-                    self.game.game_state = GAMESTATE.PLAYING
+                    self.game.game_state = GAMESTATE.RESUMED
                 if mouse_x >= exit_x and mouse_x <= exit_width and mouse_y >= exit_y and mouse_y <= exit_height:
+                    self.game.game_state = GAMESTATE.GAMEOVER
                     running = False
                 if mouse_x >= main_text_x and mouse_x <= main_text_width and \
                         mouse_y >= main_text_y and mouse_y <= main_text_height:
+                    self.game.game_state = GAMESTATE.BACK_TO_MENU
                     running = False
         return running
     

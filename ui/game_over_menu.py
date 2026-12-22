@@ -23,8 +23,8 @@ class GameOverMenu:
             self.screen.fill((0, 0, 0))
             self.main_title()
             self.restart_title()
-            self.quit_title()
             self.back_menu_title()
+            self.quit_title()
             pygame.display.flip()
             
             
@@ -79,13 +79,13 @@ class GameOverMenu:
         text = "QUIT"
         color = (255, 255, 255)
         scale = 8
-        self.draw_text(text, color, scale, 550)
+        self.draw_text(text, color, scale, 700)
 
     def back_menu_title(self):
         text = "BACK TO MAIN MENU"
         color = (255, 255, 255)
         scale = 8
-        self.draw_text(text, color, scale, 700)
+        self.draw_text(text, color, scale, 550)
 
     def handle_events(self):
         text = "REPLAY"
@@ -93,8 +93,8 @@ class GameOverMenu:
         back_text = "BACK TO MAIN MENU"
         scale = 8
         replay_x, replay_width, replay_y, replay_height = self.get_state_dimensions(text, scale, 400)
-        exit_x, exit_width, exit_y, exit_height = self.get_state_dimensions(exit_text, scale, 550)
-        back_x, back_width, back_y, back_height = self.get_state_dimensions(back_text, scale, 700)
+        exit_x, exit_width, exit_y, exit_height = self.get_state_dimensions(exit_text, scale, 700)
+        back_x, back_width, back_y, back_height = self.get_state_dimensions(back_text, scale, 550)
 
         
         running = True
