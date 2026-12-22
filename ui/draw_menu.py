@@ -1,10 +1,11 @@
 import pygame
-from engine.game import Game
+from engine.game import Game, GAMESTATE
 from ui.characters import Characters
 
 
 class DrawMenu:
     def __init__(self, screen, screen_width, screen_height, game: Game):
+        self.game = game
         self.screen: pygame.Surface = screen
         self.offset = 0
         self.characters = Characters().characters
@@ -18,8 +19,6 @@ class DrawMenu:
         self.points_per_super_pacgum = game.config.get(
             "points_per_super_pacgum")
         self.events = None
-        self.game_state = None
-
 
     def draw_menu(self):
         running = True
@@ -69,7 +68,7 @@ class DrawMenu:
         self.offset += 6 * scale
 
     def draw_pacman_title(self):
-        color = (255, 192, 0)
+        color = (255, 102, 255)
         text_pacman = "PACMAN GAME"
         scale = 12
         self.draw_text(text_pacman, color, scale, 100)
@@ -90,7 +89,7 @@ class DrawMenu:
         self.draw_text(text_instructions, color, scale, top_margin)
         text1 = "Press arrow keys: Move Pac-Man".upper()
         scale = 3
-        color = (255, 192, 0)
+        color = (255, 102, 255)
         top_margin = self.top_margin + (self.margin_number * 2 + 70)
         self.draw_text(text1, color, scale, top_margin)
         text2 = "Collect all dots to complete the level".upper()
@@ -129,14 +128,15 @@ class DrawMenu:
         running = True
         for event in self.events:
             if event.type == pygame.QUIT:
+                self.game.game_state = GAMESTATE.GAMEOVER
                 running = False
             if event.type == pygame.MOUSEBUTTONDOWN:
                 mouse_x, mouse_y = event.pos
                 if mouse_x >= play_x and mouse_x <= play_width and mouse_y >= play_y and mouse_y <= play_height:
                     running = False
-                    self.game_state = "playing"
+                    self.game.game_state = GAMESTATE.PLAYING
                 if mouse_x >= exit_x and mouse_x <= exit_width and mouse_y >= exit_y and mouse_y <= exit_height:
-                    self.game_state = "exit"
+                    self.game_state = GAMESTATE.GAMEOVER
                     running = False
         return running
 

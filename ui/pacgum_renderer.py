@@ -13,8 +13,8 @@ class PagumsRender:
         if self.game.frightened_mode:
             pacgums_color = (25, 22, 184)
     
-        for pos in self.game.level_manager.current_level.pacgums_positions["pacgums_tiles"]:
-            pixel_x, pixel_y = self.grid_to_screen(pos)
+        for pacgum in self.game.level_manager.current_level.pacgums:
+            pixel_x, pixel_y = self.grid_to_screen(pacgum.position)
             pacgum_width = int(cell_width * 0.1)
             pacgum_height = int(cell_height * 0.1)
             pixel_x += int((cell_width - pacgum_width) / 2)
@@ -27,8 +27,8 @@ class PagumsRender:
     def draw_super_pacgums(self, screen: pygame.Surface, cell_width: int, cell_height: int) -> None:
         pacgums_color = (0, 255, 255)
 
-        for pos in self.game.level_manager.current_level.pacgums_positions["super_pacgums_tiles"]:
-            pixel_x, pixel_y = self.grid_to_screen(pos)
+        for super_pacgum in self.game.level_manager.current_level.super_pacgums:
+            pixel_x, pixel_y = self.grid_to_screen(super_pacgum.position)
             pacgum_width = int(cell_width * 0.4)
             pacgum_height = int(cell_height * 0.4)
             pixel_x += int((cell_width - pacgum_width) / 2)

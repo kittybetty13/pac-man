@@ -3,7 +3,7 @@ from engine.game import Game
 
 class MazeRenderer:
     def __init__(self, game: Game, maze_x, maze_y, cell_width, cell_height):
-        self.frightened_mode = game.frightened_mode
+        self.game = game
         self.maze_x = maze_x
         self.maze_y = maze_y
         self.cell_width = cell_width
@@ -19,14 +19,12 @@ class MazeRenderer:
         maze: list[list[int]],
     ) -> tuple[int, int]:
         """Display maze on window"""
-
-        background = (0, 0, 0)
-        wall_color = (0, 128, 255)
-        PATTERN_COLOR = (255, 102, 255)
-        if self.frightened_mode:
-            print("fri")
+        if self.game.frightened_mode:
             wall_color = (25, 22, 184)
             PATTERN_COLOR = (25, 22, 184)
+        else:
+            wall_color = (255, 102, 255)
+            PATTERN_COLOR = (255, 102, 255)
 
         ROWS = len(maze)
         COLS = len(maze[0])
@@ -63,7 +61,3 @@ class MazeRenderer:
                     for py in range(
                             pixel_y, pixel_y + int(self.cell_height) + 1):
                         screen.set_at((pixel_x, py), wall_color)
-    
-   
-            
-           

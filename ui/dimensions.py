@@ -5,8 +5,8 @@ class Dimension:
     def __init__(self):
         self.cell_width: int = None
         self.cell_height: int = None
-        self.maze_width: int = None
-        self.maze_height: int = None
+        self.maze_width_pixels: int = None
+        self.maze_height_pixels: int = None
         self.maze_x: int = None
         self.maze_y: int = None
 
@@ -56,7 +56,7 @@ class Dimension:
     def get_rectangle_coordinates_character(
                 self, position: tuple[int, int], scale: float
                 ) -> tuple[tuple[int, int], tuple[int, int]]:
-            """ Return ((x_min, y_min), (x_max, y_max)) coordinates of rectable,
+            """ Return ((x_min, y_min), (x_max, y_max)) coordinates of rectangle,
                 calculated from start pixels and scale
             """
             x_min, y_min = self.grid_to_screen(position)
@@ -66,21 +66,25 @@ class Dimension:
             y_max = y_min_centered + self.cell_height * scale
             return ((x_min_centered, y_min_centered), (x_max, y_max))
 
-    def get_maze_dimensions(self, maze: list[list[int]], WIDTH: int, HEIGHT: int):
+    def get_maze_dimensions(self, maze: list[list[int]], width: int, height: int):
         TOP_MARGIN = 90
-        BOTTOM_MARGIN = 0
-        SIDES_MARGIN = 0
+        BOTTOM_MARGIN = 70
+        # SIDES_MARGIN = 0
         ROWS = len(maze)
         COLS = len(maze[0])
 
-        available_width = WIDTH - SIDES_MARGIN * 2
-        available_height = HEIGHT - TOP_MARGIN - BOTTOM_MARGIN
-    
-        self.cell_height = (available_height // ROWS) * 0.85
-        self.cell_width = (available_width // COLS) * 0.85
+        # available_width = WIDTH - SIDES_MARGIN * 2
+        available_width = width
+        available_height = height - TOP_MARGIN - BOTTOM_MARGIN
+        cell_size = min(available_width // COLS, available_height // ROWS)
+        self.cell_height = cell_size
+        self.cell_width = cell_size
+        # self.cell_height = available_height / ROWS
+        # self.cell_width = available_width / COLS
+        # self.cell_height = available_height // ROWS
+        # self.cell_width = available_width // COLS
+        self.maze_width_pixels = self.cell_width * COLS
+        self.maze_height_pixels = self.cell_height * ROWS
 
-        self.maze_width = self.cell_width * COLS
-        self.maze_height = self.cell_height * ROWS
-
-        self.maze_x = SIDES_MARGIN + (available_width - self.maze_width) / 2
-        self.maze_y = TOP_MARGIN + (available_height - self.maze_height) / 2
+        self.maze_x = (available_width - self.maze_width_pixels) / 2
+        self.maze_y = TOP_MARGIN + (available_height - self.maze_height_pixels) / 2

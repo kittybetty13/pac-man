@@ -76,5 +76,5 @@ class HudRender:
 
     def draw_remain_time(self) -> None:
         color = (255, 255, 255)
-        text = "REMAIN TIME:0"
+        text = f"REMAIN TIME:{int(self.game.config['level_max_time'] - self.game.level_manager.current_level.level_elapsed_time) + 1}"
         self.draw_text(text, color, 5, 1250)
