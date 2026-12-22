@@ -21,15 +21,15 @@ class Render:
         self.maze = maze
         self.cell_width = dimensions.cell_width
         self.cell_height = dimensions.cell_height
-        self.maze_width = dimensions.maze_width
-        self.maze_height = dimensions.maze_height
+        self.maze_width = dimensions.maze_width_pixels
+        self.maze_height = dimensions.maze_height_pixels
         self.maze_x = dimensions.maze_x
         self.maze_y = dimensions.maze_y
         self.maze_render = MazeRenderer(game, self.maze_x, self.maze_y, self.cell_width, self.cell_height)
         self.create_maze_once = self.maze_render.create_maze_once
         self.character_render = CharacterRenderer(game, self.cell_width, self.cell_height, dimensions)
         self.pugums_render = PagumsRender(game, dimensions)
-        
+
     def draw(self) -> None:
         self.maze_render.draw_maze(self.screen, self.maze)
         self.pugums_render.draw_pacgums(self.screen, self.cell_width, self.cell_height)

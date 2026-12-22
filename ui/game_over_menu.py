@@ -84,7 +84,7 @@ class GameOverMenu:
         text = "REPLAY"
         exit_text = "QUIT"
         scale = 8
-        play_x, play_width, play_y, play_height = self.get_state_dimensions(text, scale, 400)
+        replay_x, replay_width, replay_y, replay_height = self.get_state_dimensions(text, scale, 400)
         exit_x, exit_width, exit_y, exit_height = self.get_state_dimensions(exit_text, scale, 550)
 
         
@@ -94,12 +94,13 @@ class GameOverMenu:
                 running = False
             if event.type == pygame.MOUSEBUTTONDOWN:
                 mouse_x, mouse_y = event.pos
-                if mouse_x >= play_x and mouse_x <= play_width and mouse_y >= play_y and mouse_y <= play_height:
+                if mouse_x >= replay_x and mouse_x <= replay_width and mouse_y >= replay_y and mouse_y <= replay_height:
+                    self.game.game_state = GAMESTATE.REPLAY
                     running = False
-                    print("restart enter")
-                    self.game.game_state = GAMESTATE.PLAYING
                 if mouse_x >= exit_x and mouse_x <= exit_width and mouse_y >= exit_y and mouse_y <= exit_height:
+                    self.game.game_state = GAMESTATE.GAMEOVER
                     running = False
+                    
         return running
     
     def get_state_dimensions(self, text, scale, top_margin):
@@ -109,7 +110,7 @@ class GameOverMenu:
 
         text_x= (self.screen_width - total_text_width) // 2
         text_width = text_x + total_text_width
-        text_y = self.top_margin + top_margin
+        text_y = top_margin
         text_height =  text_y + 7 * scale
         
         return (text_x, text_width, text_y, text_height)

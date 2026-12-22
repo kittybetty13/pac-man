@@ -7,7 +7,7 @@ from pydantic import (
     ValidationInfo, field_validator
     )
 
-DEFAULT_MAZE_SIZE = 20
+DEFAULT_MAZE_SIZE = 25
 
 DEFAULT_CONFIG: dict[str, object] = {
         "highscore_filename": "highscore.json",
@@ -24,15 +24,15 @@ DEFAULT_CONFIG: dict[str, object] = {
                 "width": size,
                 "height": size
             }
-            for size in range(15, 25, 1)
+            for size in range(14, 26, 1)
         ]
     }
 
 
 class LevelConfig(BaseModel):
     """ Level Config class """
-    width: int = Field(default=DEFAULT_MAZE_SIZE, ge=15, le=30)
-    height: int = Field(default=DEFAULT_MAZE_SIZE, ge=15, le=30)
+    width: int = Field(default=DEFAULT_MAZE_SIZE, ge=14, le=25)
+    height: int = Field(default=DEFAULT_MAZE_SIZE, ge=14, le=25)
 
 
 class GameConfig(BaseModel):
@@ -44,8 +44,8 @@ class GameConfig(BaseModel):
     points_per_ghost: int = Field(default=200, gt=0)
     seed: int = Field(default=42, gt=0)
     level_max_time: int = Field(default=90, gt=0)
-    lives: int = Field(default=3, gt=0, le=3)
-    pacgum: int = Field(default=42)
+    lives: int = Field(default=3, ge=3, le=3)
+    pacgum: int = Field(default=42, gt=0)
     level: list[LevelConfig] = Field(min_length=10)
 
     @field_validator('highscore_filename')

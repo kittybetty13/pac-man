@@ -3,12 +3,16 @@ from engine.maze_wrapper import Direction
 from engine.ghost import GHOST_MODE, Ghost
 from enum import Enum
 from ui.dimensions import Dimension
+from engine.pac_gums import PacGum, PACGUM_TYPE
+
 
 class GAMESTATE(Enum):
     PLAYING = "playing"
     LOST_LIFE = "Lost_life"
     GAMEOVER = "Game over"
+    WIN_LEVEL = "Win_level"
     WIN = "Win"
+    REPLAY = "replay"
 
 
 class Game:
@@ -25,7 +29,7 @@ class Game:
         self.frightened_mode: bool = False
         self.frightened_duration: float = 8.0
         self.frightened_elapsed: float = 0
-        self.game_state: GAMESTATE = GAMESTATE.PLAYING
+        self.game_state: GAMESTATE = None
         self.life_lost: bool = False
         
         
@@ -40,9 +44,7 @@ class Game:
         self.score = 0
         self.lives = self.config["lives"]
         self.level_manager.start_first_level()
-        if self.game_state == GAMESTATE.WIN and \
-                self.level_manager.has_more_levels():
-            self.level_manager.load_next_level()
+
 
     def handle_player_direction(self, direction: Direction) -> None:
         """ Forward a direction command to the current player """
@@ -50,12 +52,21 @@ class Game:
             # move player and get the score and type of collected pacgum
             self.level_manager.current_level.handle_player_direction(direction)
 
-    def check_collisions(self, character_position):
-        scale = 0.5
+    def check_collisions(self, character):
+        character_scale = 0
+        player_scale = 0.5
         player_min_pix, player_max_pix = self.dimensions.get_rectangle_coordinates_player(
             (self.level_manager.current_level.player.current_pixel_x, self.level_manager.current_level.player.current_pixel_y)
-            , scale)
-        char_min_pix, char_max_pix = self.dimensions.get_rectangle_coordinates_character(character_position, scale)
+            , player_scale)
+        if isinstance(character, Ghost) and character.mode == GHOST_MODE.FRIGHTENED:
+            character_scale = 1
+        elif isinstance(character, Ghost) and character.mode == GHOST_MODE.NORMAL:
+            character_scale = 0.2
+        if isinstance(character, PacGum) and character.type == PACGUM_TYPE.PACGUM:
+            character_scale = 0.2
+        elif isinstance(character, PacGum) and character.type == PACGUM_TYPE.SUPER_PACGUM:
+            character_scale = 0.5
+        char_min_pix, char_max_pix = self.dimensions.get_rectangle_coordinates_character(character.position, character_scale)
         px_min, py_min = player_min_pix
         px_max, py_max = player_max_pix
 
@@ -67,29 +78,32 @@ class Game:
 
         return [
             ghost for ghost in self.level_manager.current_level.ghosts.values()
-            if self.check_collisions(ghost.position)
+            if self.check_collisions(ghost)
         ]
 
-    def get_collided_pacgums_positions(self):
-        pacgums_positions = self.level_manager.current_level.pacgums_positions["pacgums_tiles"]
+    def get_collided_pacgums(self):
         return [
-            position for position in pacgums_positions
-            if self.check_collisions(position)
+            pacgum for pacgum in self.level_manager.current_level.pacgums
+            if self.check_collisions(pacgum)
         ]
 
-    def get_collided_superpacgums_positions(self):
-        super_pacgums_positions = self.level_manager.current_level.pacgums_positions["super_pacgums_tiles"]
+    def get_collided_superpacgums(self):
         return [
-            position for position in super_pacgums_positions
-            if self.check_collisions(position)
+            super_p for super_p in self.level_manager.current_level.super_pacgums
+            if self.check_collisions(super_p)
         ]
 
     def update(self, dt) -> None:
         
-        if self.lives <= 0:
+        if self.lives <= 0 or self.level_manager.current_level.level_elapsed_time >= self.config["level_max_time"]:
             self.game_state = GAMESTATE.GAMEOVER
             return
-        if self.lives > 0:
+        if self.game_state == GAMESTATE.WIN_LEVEL:
+            if self.level_manager.has_more_levels():
+                self.level_manager.load_next_level()
+                self.game_state = GAMESTATE.PLAYING
+                return
+        elif self.lives > 0:
             self.game_state = GAMESTATE.PLAYING
 
         if self.level_manager.current_level is not None:
@@ -99,19 +113,18 @@ class Game:
             eaten_ghosts = self.eaten_ghosts.copy()
             for ghost in eaten_ghosts:
                 ghost.eaten_time += dt
-                print(ghost.eaten_time)
-                
                 if ghost.eaten_time >= ghost.eaten_time_duration:
-                    
+
                     self.eaten_ghosts.remove(ghost)
                     ghost.reset_ghost()
-                    
             if self.frightened_mode:
                 self.frightened_elapsed += dt
                 if self.frightened_elapsed >= self.frightened_duration:
                     self.deactivate_frightened_mode()
 
     def handle_collisions_ghosts(self, dt):
+        if self.game_state == GAMESTATE.WIN_LEVEL:
+            return
         collided_ghosts = self.get_collided_ghosts()
 
         if not collided_ghosts:
@@ -120,7 +133,7 @@ class Game:
             if ghost.mode == GHOST_MODE.FRIGHTENED:
                 ghost.mode = GHOST_MODE.EATEN
                 # ghost.reset_ghost()
-                
+
                 if ghost not in self.eaten_ghosts:
                     self.eaten_ghosts.append(ghost)
                 self.score += self.config["points_per_ghost"]
@@ -130,26 +143,33 @@ class Game:
                 self.game_state = GAMESTATE.LOST_LIFE
                 self.level_manager.current_level.player.reset_player()
                 for g in self.level_manager.current_level.ghosts.values():
+
                     g.reset_ghost()
 
             elif ghost.mode == GHOST_MODE.EATEN:
                 ghost.reset_ghost()
 
     def handle_collisions_pacgums(self):
-        pacgums_positions = self.get_collided_pacgums_positions()
-        super_pacgums_positions = self.get_collided_superpacgums_positions()
-        for position in pacgums_positions:
-            self.score += self.config["points_per_pacgum"]
-            self.level_manager.current_level.pacgums_positions["pacgums_tiles"].remove(position)
+        if self.level_manager.current_level.collected_pacgums == self.level_manager.current_level.pacgum_num:
+            # print("collected")
+            self.game_state = GAMESTATE.WIN_LEVEL
+            return
+        pacgums = self.get_collided_pacgums()
+        super_pacgums = self.get_collided_superpacgums()
+        for pacgum in pacgums:
+            self.score += pacgum.points
+            self.level_manager.current_level.collected_pacgums += 1
+            self.level_manager.current_level.pacgums.remove(pacgum)
 
-        for super_position in super_pacgums_positions:
-            self.score += self.config["points_per_super_pacgum"]
-            self.level_manager.current_level.pacgums_positions["super_pacgums_tiles"].remove(super_position)
+        for super_pacgum in super_pacgums:
+            self.score += super_pacgum.points
+            self.level_manager.current_level.super_pacgums.remove(super_pacgum)
             self.activate_frightened_mode()
 
     def activate_frightened_mode(self) -> None:
         """ Activate frightened mode for all ghosts"""
         self.frightened_mode = True
+        self.frightened_elapsed = 0
         for ghost in self.level_manager.current_level.ghosts.values():
             ghost.mode = GHOST_MODE.FRIGHTENED
 

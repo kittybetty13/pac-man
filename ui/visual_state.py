@@ -6,11 +6,11 @@ from typing import Any
 class VisualState:
     def __init__(self, dimensions: Dimension, game: Game) -> None:
         self.game = game
-        self.player_speed: int = 300
+        self.player_speed: int = 5
         self.cell_width = dimensions.cell_width
         self.cell_height = dimensions.cell_height
-        self.maze_width = dimensions.maze_width
-        self.maze_height = dimensions.maze_height
+        self.maze_width = dimensions.maze_width_pixels
+        self.maze_height = dimensions.maze_height_pixels
         self.maze_x = dimensions.maze_x
         self.maze_y = dimensions.maze_y
         self.grid_to_screen: Any = dimensions.grid_to_screen
@@ -19,7 +19,7 @@ class VisualState:
         if not player.is_moving:
             return
         
-        distance = self.player_speed * dt
+        distance = self.player_speed * self.cell_width * dt
         
         while distance > 0:
             dx = int(player.target_pixel_x - player.current_pixel_x)
@@ -34,6 +34,7 @@ class VisualState:
                 requested_direction = player.requested_direction
 
                 if requested_direction is not None:
+                    print(requested_direction)
                     self.game.handle_player_direction(requested_direction)
 
                 if player.position == old_position:
@@ -74,6 +75,5 @@ class VisualState:
                     speed = self.cell_height / ghost.move_interval
 
                 step = min(speed * dt, distance)
-                
                 ghost.current_pixel_x += (dx / distance) * step
                 ghost.current_pixel_y += (dy / distance) * step

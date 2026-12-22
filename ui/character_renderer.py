@@ -51,7 +51,6 @@ class CharacterRenderer:
     def draw_ghost(self, screen: pygame.Surface, ghost_name: str) -> None:
         ghost = self.game.level_manager.current_level.ghosts.get(ghost_name)
 
-
         new_w = int(self.cell_width * 0.9)
         new_h = int(self.cell_height * 0.9)
 
@@ -81,11 +80,13 @@ class CharacterRenderer:
                     color = self.normal_img_surface.get_at((old_x, old_y)) 
                 elif ghost.mode == GHOST_MODE.FRIGHTENED:
                     color = self.frighten_img_surface.get_at((old_x, old_y))
-                elif ghost.mode == GHOST_MODE.EATEN:
-                    color = self.normal_img_surface.get_at((old_x, old_y)) 
-                    # color = (0, 0, 0, 0)
+                elif ghost.mode == GHOST_MODE.EATEN :
+                    # color = self.normal_img_surface.get_at((old_x, old_y)) 
+                    color = (0, 0, 0, 0)
+                else:
+                    color = (0,0,0,0)
                 new_img.set_at((px, py), color)
-
+        # print(ghost.current_pixel_x)
         draw_x = int(ghost.current_pixel_x + (self.cell_width - new_w) / 2)
         draw_y = int(ghost.current_pixel_y + (self.cell_height - new_h) / 2)
 

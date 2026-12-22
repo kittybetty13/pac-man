@@ -16,60 +16,100 @@ from ui.renderer import Render
 from ui.dimensions import Dimension
 from ui.input_handler import InputHandler
 from ui.visual_state import VisualState
+from ui.win_menu import WinMenu
+
 class GameUI:
     """Manage the game graphical interface, using pygame"""
 
     def __init__(self, game: Game) -> None:
         self.game = game
-        self.game.start()
-        self.maze = game.level_manager.current_level.maze
-        self.ghosts = game.level_manager.current_level.ghosts
+        self.dimensions: Dimension = Dimension()
+        self.init_game()
         
-        self.pacgums: dict[str, list] = self.game.level_manager.current_level.pacgums_positions
-        self.super_pacgums: list | None = self.pacgums.get("super_pacgums_tiles")
-        self.normal_pacgums: list | None = self.pacgums.get("pacgums_tiles")
+
+    def init_game(self):
+        self.game.start()
+        self.game.dimensions = self.dimensions
+        self.screen_width, self.screen_height = self.dimensions.get_screen_dimension()
+        self.init_level()
         self.frightened_mode: bool = self.game.frightened_mode
         self.last_frightened_mode: bool = self.game.frightened_mode
-        self.dimensions: Dimension = Dimension()
-        self.player: Player = game.level_manager.current_level.player
-        
-    def run_game(self) -> None:
-        pygame.init()
-        running = True
-        width, height = self.dimensions.get_screen_dimension()
-        self.dimensions.get_maze_dimensions(self.maze, width, height)
-        self.game.dimensions = self.dimensions
+
+    def init_level(self):
+        self.maze = self.game.level_manager.current_level.maze
+        self.ghosts = self.game.level_manager.current_level.ghosts
+        self.player: Player = self.game.level_manager.current_level.player
+        self.pacgums: dict[str, list] = self.game.level_manager.current_level.pacgums_positions
+        self.dimensions.get_maze_dimensions(self.maze, self.screen_width, self.screen_height)
         self.dimensions.player_dimensions(self.player)
-        self.dimensions.ghosts_initial(self.ghosts) 
-        screen: pygame.Surface = pygame.display.set_mode((width, height))
+        self.dimensions.ghosts_initial(self.ghosts)
+        self.super_pacgums: list | None = self.pacgums.get("super_pacgums_tiles")
+        self.normal_pacgums: list | None = self.pacgums.get("pacgums_tiles")
+    def rest_game(self, screen):
+        self.init_game()
+        render = Render(screen, self.game, self.maze, self.dimensions, self.player)
+        visual = VisualState(self.dimensions, self.game)
+        render.create_maze_once(self.maze, self.screen_width, self.screen_height)
+        return (render, visual)
+
+    def run_game(self) -> None:
+        
+        self.init_game()
+        print(self.ghosts['blinky'].corner)
+        print(self.player.position)
+        
+        # self.init_game()
+        # print(self.ghosts['blinky'].corner)
+        # print(self.player.position)
+        
+        # self.init_game()
+        # print(self.ghosts['blinky'].corner)
+        # print(self.player.position)
+
+        pygame.init()
+        running = False
+        screen: pygame.Surface = pygame.display.set_mode((self.screen_width, self.screen_height))
         render = Render(screen, self.game, self.maze, self.dimensions, self.player)
         input_handler = InputHandler()
-        hud = HudRender(screen, width, height, self.game)
+        hud = HudRender(screen, self.screen_width, self.screen_height, self.game)
         visual = VisualState(self.dimensions, self.game)
-        menu = DrawMenu(screen, width, height, self.game)
-   
-        render.create_maze_once(self.maze, width, height)
+        menu = DrawMenu(screen, self.screen_width, self.screen_height, self.game)
+        game_over_menu = GameOverMenu(screen, self.screen_width, self.screen_height, self.game)
+        win_menu = WinMenu(screen, self.screen_width, self.screen_height, self.game)
+        render.create_maze_once(self.maze, self.screen_width, self.screen_height)
         
         pygame.display.set_caption("PACMAN")
 
         fps = 60
         frame_time = 1.0 / fps
-
-        last = time.perf_counter()
-
         menu.draw_menu()
-        if menu.game_state == "exit":
+        if self.game.game_state == GAMESTATE.PLAYING:
+            running = True
+            last = time.perf_counter()
+        elif self.game.game_state == GAMESTATE.GAMEOVER:
             running = False
         while running:
+            # print(self.game.lives)
             if self.game.game_state == GAMESTATE.GAMEOVER:
-                running = False
-                GameOverMenu(screen, width, height, self.game).draw_menu()
-                continue
-            
+                game_over_menu.draw_menu()
+                if self.game.game_state == GAMESTATE.GAMEOVER:
+                    running = False
+                    break
+                elif self.game.game_state == GAMESTATE.REPLAY:
+                    render, visual = self.rest_game(screen)
+                    self.game.game_state = GAMESTATE.PLAYING
+                    last = time.perf_counter()
+
+            if self.game.game_state == GAMESTATE.WIN_LEVEL:
+                win_menu.draw_menu()
+                # print("win")
+                # self.init_level()
+
+
             self.frightened_mode = self.game.frightened_mode
             if self.frightened_mode != self.last_frightened_mode:
-                render.create_maze_once(self.maze, width, height)
-            self.last_frightened_mode = self.frightened_mode 
+                render.create_maze_once(self.maze, self.screen_width, self.screen_height)
+            self.last_frightened_mode = self.frightened_mode
             now = time.perf_counter()
             dt = now - last
             last = now

@@ -1,10 +1,11 @@
 import pygame
-from engine.game import Game
+from engine.game import Game, GAMESTATE
 from ui.characters import Characters
 
 
 class DrawMenu:
     def __init__(self, screen, screen_width, screen_height, game: Game):
+        self.game = game
         self.screen: pygame.Surface = screen
         self.offset = 0
         self.characters = Characters().characters
@@ -18,8 +19,7 @@ class DrawMenu:
         self.points_per_super_pacgum = game.config.get(
             "points_per_super_pacgum")
         self.events = None
-        self.game_state = None
-
+        self.menu_state: str = "main"
 
     def draw_menu(self):
         running = True
@@ -71,6 +71,7 @@ class DrawMenu:
 
     def draw_pacman_title(self):
         color = (255, 102, 255)
+        color = (255, 102, 255)
         text_pacman = "PACMAN GAME"
         scale = 12
         top_margin = self.top_margin + 100
@@ -93,37 +94,48 @@ class DrawMenu:
         return top_margin
 
     def draw_instructions(self):
+        
         color = (255, 255, 255)
         text_instructions = "INSTRUCTIONS"
         scale = 8
         top_margin = self.top_margin + 530
         self.draw_text(text_instructions, color, scale, top_margin)
-        # text1 = "Press arrow keys: Move Pac-Man".upper()
-        # scale = 3
-        # color = (255, 192, 0)
-        # top_margin = self.top_margin + (self.margin_number * 2 + 70)
-        # self.draw_text(text1, color, scale, top_margin)
-        # text2 = "Collect all dots to complete the level".upper()
-        # top_margin = self.top_margin + (self.margin_number * 2 + 150)
-        # self.draw_text(text2, color, scale, top_margin)
-        # text3 = "Avoid ghosts".upper()
-        # top_margin = self.top_margin + (self.margin_number * 2 + 230)
-        # self.draw_text(text3, color, scale, top_margin)
-        # text4 = f"Got {self.points_per_pacgum} points per pacgum".upper()
-        # top_margin = self.top_margin + (self.margin_number * 2 + 310)
-        # self.draw_text(text4, color, scale, top_margin)
-        # text5 = (
-        #     f"Got {self.points_per_super_pacgum}"
-        #     f"points per super-pacgum".upper()
-        # )
-        # top_margin = self.top_margin + (self.margin_number * 2 + 390)
-        # self.draw_text(text5, color, scale, top_margin)
+     
         return top_margin
+
     def instructions_content(self):
-        instructions_window = pygame.display.set_mode((self.screen_width, self.screen_height))
+        # instructions_window = pygame.display.set_mode((self.screen_width, self.screen_height))
         running = True
         while running:
+            self.events = pygame.event.get()
             running = self.handle_events()
+            
+            self.screen.fill((0,0,0))
+            text1 = "Press arrow keys: Move Pac-Man".upper()
+            scale = 6
+            color = (255, 102, 255)
+            top_margin = self.top_margin + 50
+            self.draw_text(text1, color, scale, top_margin)
+            text2 = "Collect all dots to complete the level".upper()
+            top_margin = self.top_margin + 200
+            self.draw_text(text2, color, scale, top_margin)
+            text3 = "Avoid ghosts".upper()
+            top_margin = self.top_margin + 350
+            self.draw_text(text3, color, scale, top_margin)
+            text4 = f"Got {self.points_per_pacgum} points per pacgum".upper()
+            top_margin = self.top_margin + 500
+            self.draw_text(text4, color, scale, top_margin)
+            text5 = (
+                f"Got {self.points_per_super_pacgum}"
+                f"points per super-pacgum".upper()
+            )
+            top_margin = self.top_margin + 650
+            self.draw_text(text5, color, scale, top_margin)
+            text5 = ("GO BACK")
+            top_margin = self.top_margin + 790
+            self.draw_text(text5, color, scale, top_margin)
+            pygame.display.flip()
+        
     def draw_exit_title(self):
         color = (255, 255, 255)
         text_play = "EXIT"
@@ -134,39 +146,53 @@ class DrawMenu:
     
     def handle_events(self):
         text = "PLAY"
-        exit_text = "EXIT"
         instructions_text = "INSTRUCTIONS"
+        exit_text = "EXIT"
+        go_back_text = "GO BACK"
         scale = 6
-        play_x, play_width, play_y, play_height = self.get_state_dimensions(text, scale, self.top_margin + 250)
-        exit_x, exit_width, exit_y, exit_height = self.get_state_dimensions(exit_text, scale, self.top_margin + 670)
-        instructions_x, instructions_width, instructions_y, instructions_height =(
-            self.get_state_dimensions(instructions_text, scale, self.top_margin + 670)
+        play_x, play_width, play_y, play_height = (
+            self.get_state_dimensions(text, scale, self.top_margin + 250)
+        )
+        instructions_x, instructions_width, instructions_y, instructions_height = (
+            self.get_state_dimensions(instructions_text, scale, self.top_margin + 530)
+        )
+        exit_x, exit_width, exit_y, exit_height = (
+            self.get_state_dimensions(exit_text, scale, self.top_margin + 670)
+        )
+        
+        go_back_x, go_back_width, go_back_y, go_back_height = (
+            self.get_state_dimensions(go_back_text, scale, self.top_margin + 790)
         )
 
-        
         running = True
         for event in self.events:
             if event.type == pygame.QUIT:
-                self.game_state = "exit"
+                self.game.game_state = GAMESTATE.GAMEOVER
                 running = False
             if event.type == pygame.MOUSEBUTTONDOWN:
                 mouse_x, mouse_y = event.pos
-                print((mouse_x, mouse_y))
-                print((play_x, play_y))
-                print((play_width, play_height))
-                if mouse_x >= play_x and mouse_x <= play_width and mouse_y >= play_y and mouse_y <= play_height:
-                    print("hello")
-                    self.game_state = "playing"
+               
+                if (
+                    mouse_x >= play_x and mouse_x <= play_width
+                    and mouse_y >= play_y and mouse_y <= play_height and self.menu_state == "main"
+                ):
+                    self.game.game_state = GAMESTATE.PLAYING
                     running = False
-                if mouse_x >= exit_x and mouse_x <= exit_width and mouse_y >= exit_y and mouse_y <= exit_height:
-                    self.game_state = "exit"
+                elif (
+                    mouse_x >= exit_x and mouse_x <= exit_width
+                    and mouse_y >= exit_y and mouse_y <= exit_height and self.menu_state == "main"):
+                    self.game.game_state = GAMESTATE.GAMEOVER
                     running = False
-                if mouse_x >= (instructions_x and mouse_x <= instructions_width
-                               and mouse_y >= instructions_y and mouse_y <= instructions_height):
+                elif (mouse_x >= instructions_x and mouse_x <= instructions_width
+                    and mouse_y >= instructions_y and mouse_y <= instructions_height
+                    and self.menu_state == "main"
+                ):
+                    self.menu_state = "instructions"
                     self.instructions_content()
-                    
-                else:
-                    print("none")
+                elif (mouse_x >= go_back_x and mouse_x <= go_back_width
+                    and mouse_y >= go_back_y and mouse_y <= go_back_height and self.menu_state == "instructions"):
+                    running = False
+                    self.menu_state = "main"
         return running
 
     def get_state_dimensions(self, text, scale, top_margin):

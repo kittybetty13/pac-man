@@ -3,6 +3,7 @@ import random
 from engine.maze_wrapper import Direction, MazeWrapper
 from engine.player import Player
 from engine.ghost import Ghost, GHOST_MODE
+from engine.pac_gums import PACGUM_TYPE, PacGum
 
 
 class Level:
@@ -11,25 +12,25 @@ class Level:
     def __init__(
             self, number: int, config: dict, seed: int = 0, ) -> None:
         self.number = number
+        self.config = config
+        self.level_elapsed_time: float = 0
         self.width = config["level"][number]["width"]
         self.height = config["level"][number]["height"]
         self.pacgum_num = config["pacgum"]
-        self.pacgums_points: int = config["points_per_pacgum"]
-        self.super_pacgums_points: int = config["points_per_super_pacgum"]
-        self.maze_wrapper: MazeWrapper
-        self.maze: list[list[int]] = []
         self.seed = seed
+        self.pacgums: list[PacGum] = []
+        self.super_pacgums: list[PacGum] = []
+        self.maze_wrapper: MazeWrapper = MazeWrapper(
+                        width=self.width, height=self.height, seed=self.seed)
+        self.maze = self.maze_wrapper.get_maze()
+        self.player: Player = Player(self.get_maze_center())
         self.level_timer = 0
-        self.create_level()
         self.pacgums_positions = self.place_pacgums()
+        self.collected_pacgums: int = 0
+        self.create_level()
 
     def create_level(self) -> None:
         """ Create the maze, player, four ghosts, pacgums and timer"""
-
-        self.maze_wrapper = MazeWrapper(
-            width=self.width, height=self.height, seed=self.seed)
-        self.maze = self.maze_wrapper.get_maze()
-        self.player: Player = Player(self.get_maze_center())
         self.ghosts_inteval = {
             "blinky": 0.4,
             "pinky": 1,
@@ -37,17 +38,32 @@ class Level:
             "clyde": 1
             }
         ghosts = {
-            "blinky": (self.maze_wrapper.width - 2, 0),
-            "pinky": (1, 0),
+            "blinky": (self.maze_wrapper.width - 1, 0),
+            "pinky": (0, 0),
             "inky": (
-                self.maze_wrapper.width - 2, self.maze_wrapper.height - 1),
-            "clyde": (0, self.maze_wrapper.height - 4)
+                self.maze_wrapper.width - 1, self.maze_wrapper.height - 1),
+            "clyde": (0, self.maze_wrapper.height - 1)
         }
         self.ghosts: dict[str, Ghost] = {ghost: Ghost(
             ghost_type=ghost, corner=corner,
             maze_wrapper=self.maze_wrapper,
             move_interval=self.ghosts_inteval[ghost])
             for ghost, corner in ghosts.items()}
+        for type_str, positions in self.pacgums_positions.items():
+            # print(type_str)
+            if type_str == "super_pacgums_tiles":
+                for position in positions:
+                    self.super_pacgums.append(
+                        PacGum(type=PACGUM_TYPE.SUPER_PACGUM,
+                               points=self.config["points_per_super_pacgum"],
+                               position=position))
+            elif type_str == "pacgums_tiles":
+                for position in positions:
+                    self.pacgums.append(
+                        PacGum(type=PACGUM_TYPE.PACGUM,
+                               points=self.config["points_per_pacgum"],
+                               position=position))
+        # print(self.super_pacgums)
 
     def get_maze_center(self) -> tuple[int, int]:
         """ Returns the center cell of the maze
@@ -94,27 +110,12 @@ class Level:
             "pacgums_tiles": pacgums_tiles_list
         }
 
-    
-
     def update(self, dt) -> None:
         """ Update level state"""
         blinky_position = self.ghosts["blinky"].position
+        self.level_elapsed_time += dt
         for ghost in self.ghosts.values():
             ghost.update(self.player, blinky_position, dt)
-            # print(ghost.ghost_type, ghost.mode)
-    
-
-    
-
-   
-
-    # def check_collisions(self) -> list[Ghost]:
-    #     """ Return a list of Normal/frightened ghosts colliding with player"""
-
-    #     return [
-    #         ghost for ghost in self.ghosts.values()
-    #         if self.player.position == ghost.position
-    #     ]
        
 
 class LevelManager:
@@ -122,28 +123,31 @@ class LevelManager:
 
     def __init__(self, config: dict):
         self.config = config
-        self.seeds: list[int] = [config["seed"]]
+        self.seed: int = config["seed"]
         self.levels_length: int = len(config["level"])
-        self.current_level_number: int = 0
         self.current_level: Level | None = None
         self.level_count = 0
         self.levels: list[Level] = []
+        self.create_all_level()
+
+    def create_all_level(self):
+        for i in range(self.levels_length):
+            if i == 0:
+                self.levels.append(Level(
+                    number=i, config=self.config, seed=self.seed))
+            else:
+                self.levels.append(Level(
+                    number=i, config=self.config, seed=0))
 
     def start_first_level(self) -> None:
         """create the first level with the fixed initial seed  """
-        seed = self.seeds[-1]
-        self.current_level = Level(
-            self.current_level_number, self.config, seed)
-        self.levels.append(self.current_level)
+        self.current_level = self.levels.pop(0)
         self.level_count += 1
 
     def load_next_level(self) -> None:
         """create the next level using that level's
             configuration and the required seed rule """
-        self.current_level_number += 1
-        self.current_level = Level(
-            number=self.current_level_number, config=self.config)
-        self.levels.append(self.current_level)
+        self.current_level = self.levels.pop(self.level_count)
         self.level_count += 1
 
     def get_current_level(self) -> Level | None:
