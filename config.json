@@ -14,7 +14,7 @@
         },
         {
             "width": 15,
-            "height": 20
+            "height": 15
         },
         {
             "width": 16,
@@ -46,10 +46,6 @@
         },
         {
             "width": 24,
-            "height": 25
-        },
-        {
-            "width": 25,
             "height": 25
         }
     ]

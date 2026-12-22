@@ -50,7 +50,7 @@ class CharacterRenderer:
 
     def draw_ghost(self, screen: pygame.Surface, ghost_name: str) -> None:
         ghost = self.game.level_manager.current_level.ghosts.get(ghost_name)
-
+        # print(ghost.current_pixel_x)
         new_w = int(self.cell_width * 0.9)
         new_h = int(self.cell_height * 0.9)
 
@@ -89,26 +89,25 @@ class CharacterRenderer:
         # print(ghost.current_pixel_x)
         draw_x = int(ghost.current_pixel_x + (self.cell_width - new_w) / 2)
         draw_y = int(ghost.current_pixel_y + (self.cell_height - new_h) / 2)
-
         screen.blit(new_img, (draw_x, draw_y))
-       
+
     def get_ghosts_imgs(self) -> dict[str, dict[str, dict[str, int]]]:
         ghost_img = "imgs/girly_ghosts.png"
         ghost = self.game.level_manager.current_level.ghosts
         self.ghosts_img = {}
         self.normal_img_surface = pygame.image.load(ghost_img)
         self.ghosts = {
-            "blinky": [(0, 0), (256, 0), (512, 0), (768,0)],
-            "pinky": [(0, 256), (256, 256), (512, 256), (768,256)],
-            "inky": [(0, 512), (256, 512), (512, 512), (768,512)],
-            "clyde": [(0, 768), (256, 768), (512, 768), (768,768)],
+            "blinky": [(0, 0), (256, 0), (512, 0), (768, 0)],
+            "pinky": [(0, 256), (256, 256), (512, 256), (768, 256)],
+            "inky": [(0, 512), (256, 512), (512, 512), (768, 512)],
+            "clyde": [(0, 768), (256, 768), (512, 768), (768, 768)],
         }
         for name, ghost in ghost.items():
             up_sprite_x, up_sprite_y = self.ghosts[name][0]
             down_sprite_x, down_sprite_y = self.ghosts[name][1]
             left_sprite_x, left_sprite_y = self.ghosts[name][2]
             right_sprite_x, right_sprite_y = self.ghosts[name][3]
-            
+
             self.ghosts_img[name] = {
                 "up": {"x": up_sprite_x, "y": up_sprite_y},
                 "down": {"x": down_sprite_x, "y": down_sprite_y},
@@ -116,11 +115,10 @@ class CharacterRenderer:
                 "right": {"x": right_sprite_x, "y": right_sprite_y},
                 }
         return self.ghosts_img
-    
-        
+
     def get_fri_ghosts_imgs(self) -> dict[str, dict[str, dict[str, int]]]:
         ghosts = self.game.level_manager.current_level.ghosts
-        
+
         ghost_img = "imgs/new_frightened.png"
         self.frighten_img_surface = pygame.image.load(ghost_img)
         self.frightned_ghosts = {

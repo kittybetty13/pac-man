@@ -138,17 +138,19 @@ class LevelManager:
             else:
                 self.levels.append(Level(
                     number=i, config=self.config, seed=0))
+        # print(self.levels)
 
     def start_first_level(self) -> None:
         """create the first level with the fixed initial seed  """
-        self.current_level = self.levels.pop(0)
-        self.level_count += 1
+        print(self.levels_length)
+        self.current_level = self.levels[self.level_count]
 
     def load_next_level(self) -> None:
         """create the next level using that level's
             configuration and the required seed rule """
-        self.current_level = self.levels.pop(self.level_count)
         self.level_count += 1
+        self.current_level = self.levels[self.level_count]
+        
 
     def get_current_level(self) -> Level | None:
         """ Return the current level"""
@@ -156,4 +158,4 @@ class LevelManager:
 
     def has_more_levels(self) -> bool:
         """ Reports whether another level remains"""
-        return len(self.levels) < self.levels_length
+        return self.level_count < self.levels_length - 1
