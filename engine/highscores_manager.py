@@ -11,4 +11,13 @@ class HighscoresManager:
     def is_valid(self, txt: str) -> None:
         """ Validate player name to contain:
             alphanumeric and space only"""
-        return len(txt) <= 10 and (txt.isalnum() or txt == ' ')
+        if len(txt) > 10:
+            return False
+        for c in txt:
+            if c == ' ':
+                continue
+            elif c.isalnum():
+                continue
+            else:
+                return False
+        return True
