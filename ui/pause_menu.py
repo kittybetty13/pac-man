@@ -19,6 +19,7 @@ class PauseMenu:
         
         running = True
         while running:
+            # print("loop")
             self.events = pygame.event.get()
             running = self.handle_events()
             self.screen.fill((0, 0, 0))

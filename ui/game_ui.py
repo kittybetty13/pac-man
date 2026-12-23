@@ -90,7 +90,10 @@ class GameUI:
             last = time.perf_counter()
 
         while running:
-            print(self.game.game_state)
+            now = time.perf_counter()
+            dt = now - last
+            last = now
+            # print(self.game.game_state)
             if self.game.game_state == GAMESTATE.GAMEOVER:
                 game_over_menu.draw_menu()
                 if self.game.game_state == GAMESTATE.GAMEOVER:
@@ -103,11 +106,9 @@ class GameUI:
                 self.main_menu.draw_menu()
                 if self.game.game_state == GAMESTATE.PLAYING:
                     self.init_game()
-                    
                     last = time.perf_counter()
                 if self.game.game_state == GAMESTATE.GAMEOVER:
                     break
-
             if self.game.game_state == GAMESTATE.WIN_LEVEL or \
                     self.game.level_skip:
                 self.game.level_skip = False
@@ -119,10 +120,11 @@ class GameUI:
                     self.game.game_state = GAMESTATE.WIN
                     break
             if self.game.game_state == GAMESTATE.PAUSED:
-                # self.game.level_manager.current_level.level_paused_time = self.game.level_manager.current_level.level_elapsed_time
+               
                 self.pause_menu.draw_menu()
+                
                 if self.game.game_state == GAMESTATE.RESUMED:
-                    # self.game.level_manager.current_level.level_elapsed_time = self.game.level_manager.current_level.level_paused_time
+                    last = time.perf_counter()
                     self.game.game_state = GAMESTATE.PLAYING
                 elif self.game.game_state == GAMESTATE.BACK_TO_MENU:
                     continue
@@ -134,9 +136,6 @@ class GameUI:
                 self.level_render.create_maze_once(
                     self.maze, self.screen_width, self.screen_height)
             self.last_frightened_mode = self.frightened_mode
-            now = time.perf_counter()
-            dt = now - last
-            last = now
             self.game.update(dt)
 
             events = pygame.event.get()
