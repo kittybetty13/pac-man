@@ -122,7 +122,6 @@ class Game:
         if not self.paused and self.lives > 0:
 
             self.game_state = GAMESTATE.PLAYING
-            # self.level_manager.current_level.player.is_moving = True
             for ghost in self.level_manager.current_level.ghosts.values():
                 ghost.is_moving = True
         if self.game_state == GAMESTATE.PLAYING:
