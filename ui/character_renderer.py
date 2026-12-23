@@ -80,7 +80,7 @@ class CharacterRenderer:
                     color = self.normal_img_surface.get_at((old_x, old_y)) 
                 elif ghost.mode == GHOST_MODE.FRIGHTENED:
                     color = self.frighten_img_surface.get_at((old_x, old_y))
-                elif ghost.mode == GHOST_MODE.EATEN :
+                elif ghost.mode == GHOST_MODE.EATEN:
                     # color = self.normal_img_surface.get_at((old_x, old_y)) 
                     color = (0, 0, 0, 0)
                 else:
