@@ -109,7 +109,10 @@ class Game:
             return
 
         if self.paused:
+            if self.game_state == GAMESTATE.RESUMED:
+                self.game_state = GAMESTATE.PLAYING
             self.game_state = GAMESTATE.PAUSED
+            
             self.level_manager.current_level.player.is_moving = False
             for ghost in self.level_manager.current_level.ghosts.values():
                 ghost.is_moving = False

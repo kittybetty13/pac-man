@@ -92,7 +92,7 @@ class GameUI:
         while running:
             if self.game.game_state == GAMESTATE.GAMEOVER:
                 game_over_menu.draw_menu()
-                continue
+                break
             if self.game.game_state == GAMESTATE.REPLAY:
                 self.init_game()
                 self.game.game_state = GAMESTATE.PLAYING
