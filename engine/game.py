@@ -103,21 +103,22 @@ class Game:
         if self.game_state == GAMESTATE.REPLAY:
             self.level_manager.reset()
             return
+        if self.game_state == GAMESTATE.RESUMED:
+            self.paused = False
         if self.lives <= 0 or self.level_manager.current_level.\
             level_elapsed_time >= self.config["level_max_time"]:
             self.game_state = GAMESTATE.GAMEOVER
             return
 
         if self.paused:
-            if self.game_state == GAMESTATE.RESUMED:
-                self.game_state = GAMESTATE.PLAYING
             self.game_state = GAMESTATE.PAUSED
-            
             self.level_manager.current_level.player.is_moving = False
             for ghost in self.level_manager.current_level.ghosts.values():
                 ghost.is_moving = False
             return
+        
         elif not self.paused and self.lives > 0:
+
             self.game_state = GAMESTATE.PLAYING
             self.level_manager.current_level.player.is_moving = True
             for ghost in self.level_manager.current_level.ghosts.values():

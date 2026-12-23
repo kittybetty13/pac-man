@@ -24,7 +24,6 @@ class Level:
                         width=self.width, height=self.height, seed=self.seed)
         self.maze = self.maze_wrapper.get_maze()
         self.player: Player = Player(self.get_maze_center())
-        self.level_timer = 0
         self.pacgums_positions = self.place_pacgums()
         self.collected_pacgums: int = 0
         self.create_level()

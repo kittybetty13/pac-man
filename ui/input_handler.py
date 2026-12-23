@@ -40,6 +40,6 @@ class InputHandler:
                 elif event.key == pygame.K_s:
                     game.level_skip = True
                 elif event.key == pygame.K_SPACE:
-                    game.paused = not game.paused
+                    game.paused = True
 
         return running

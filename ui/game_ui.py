@@ -92,16 +92,20 @@ class GameUI:
         while running:
             if self.game.game_state == GAMESTATE.GAMEOVER:
                 game_over_menu.draw_menu()
-                break
+                if self.game.game_state == GAMESTATE.GAMEOVER:
+                    break
             if self.game.game_state == GAMESTATE.REPLAY:
                 self.init_game()
                 self.game.game_state = GAMESTATE.PLAYING
                 last = time.perf_counter()
             if self.game.game_state == GAMESTATE.BACK_TO_MENU:
                 self.main_menu.draw_menu()
-                self.init_game()
-                self.game.game_state = GAMESTATE.PLAYING
-                last = time.perf_counter()
+                if self.game.game_state == GAMESTATE.PLAYING:
+                    self.init_game()
+                    
+                    last = time.perf_counter()
+                if self.game.game_state == GAMESTATE.GAMEOVER:
+                    break
 
             if self.game.game_state == GAMESTATE.WIN_LEVEL or \
                     self.game.level_skip:
@@ -115,8 +119,12 @@ class GameUI:
                     break
             if self.game.game_state == GAMESTATE.PAUSED:
                 self.pause_menu.draw_menu()
-            if self.game.game_state == GAMESTATE.RESUMED:
-                self.game.game_state = GAMESTATE.PLAYING
+                if self.game.game_state == GAMESTATE.RESUMED:
+                    self.game.game_state = GAMESTATE.PLAYING
+                elif self.game.game_state == GAMESTATE.BACK_TO_MENU:
+                    continue
+                elif self.game.game_state == GAMESTATE.GAMEOVER:
+                    break
 
             self.frightened_mode = self.game.frightened_mode
             if self.frightened_mode != self.last_frightened_mode:

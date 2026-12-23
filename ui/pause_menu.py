@@ -87,32 +87,35 @@ class PauseMenu:
         self.draw_text(text, color, scale, 700)
 
     def handle_events(self):
-        resume_text = "REPLAY"
+        resume_text = "RESUME"
         exit_text = "QUIT"
         main_text = "GO BACK TO MAIN MENU"
         scale = 8
         resume_x, resume_width, resume_y, resume_height = self.get_state_dimensions(resume_text, scale, 400)
-        exit_x, exit_width, exit_y, exit_height = self.get_state_dimensions(main_text, scale, 700)
+        exit_x, exit_width, exit_y, exit_height = self.get_state_dimensions(exit_text, scale, 700)
         main_text_x, main_text_width, main_text_y, main_text_height = self.\
-            get_state_dimensions(exit_text, scale, 550)
-
+            get_state_dimensions(main_text, scale, 550)
         running = True
         for event in self.events:
             if event.type == pygame.QUIT:
                 running = False
+                # self.game.paused = False
+                self.game.game_state = GAMESTATE.GAMEOVER
             if event.type == pygame.MOUSEBUTTONDOWN:
                 mouse_x, mouse_y = event.pos
-                if mouse_x >= resume_x and mouse_x <= resume_width and mouse_y >= resume_y and mouse_y <= resume_height:
+                if resume_x <= mouse_x <= resume_width and resume_y <= mouse_y <= resume_height:
                     running = False
-                    # print("restart enter")
                     self.game.game_state = GAMESTATE.RESUMED
+                    self.game.paused = False
                 if mouse_x >= exit_x and mouse_x <= exit_width and mouse_y >= exit_y and mouse_y <= exit_height:
                     self.game.game_state = GAMESTATE.GAMEOVER
                     running = False
+                    self.game.paused = False
                 if mouse_x >= main_text_x and mouse_x <= main_text_width and \
                         mouse_y >= main_text_y and mouse_y <= main_text_height:
                     self.game.game_state = GAMESTATE.BACK_TO_MENU
                     running = False
+                    self.game.paused = False
         return running
     
     def get_state_dimensions(self, text, scale, top_margin):
@@ -122,7 +125,7 @@ class PauseMenu:
 
         text_x= (self.screen_width - total_text_width) // 2
         text_width = text_x + total_text_width
-        text_y = self.top_margin + top_margin
+        text_y = top_margin
         text_height =  text_y + 7 * scale
         
         return (text_x, text_width, text_y, text_height)
