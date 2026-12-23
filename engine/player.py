@@ -22,16 +22,11 @@ class Player:
         self.target_pixel_x = None
         self.target_pixel_y = None
 
-    # def reset_player(self) -> None:
-    #     """ place Pac-Man at the starting tile after losing a life """
-    #     self.position = self.initial_position
-    #     self.current_direction = self.initial_direction
-    
     def reset_player(self) -> None:
         """ place Pac-Man at the starting tile after losing a life """
-        self.current_pixel_x = self.initial_pixel_x 
+        self.current_pixel_x = self.initial_pixel_x
         self.current_pixel_y = self.initial_pixel_y
-        self.target_pixel_x = self.initial_pixel_x 
+        self.target_pixel_x = self.initial_pixel_x
         self.target_pixel_y = self.initial_pixel_y
         self.is_moving = False
         self.position = self.initial_position
