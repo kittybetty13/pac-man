@@ -16,6 +16,7 @@ class GAMESTATE(Enum):
     BACK_TO_MENU = "back_to_menu"
     PAUSED = "paused"
     RESUMED = "resumed"
+    SAVE_SCORES = "save_scores"
 
 
 class Game:

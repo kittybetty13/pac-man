@@ -2,6 +2,8 @@ from ui.characters import Characters
 import pygame
 from engine.game import Game, GAMESTATE
 from ui.draw_menu import DrawMenu
+from ui.score_input import ScoreInput
+
 class GameOverMenu:
     def __init__(self, screen: pygame.Surface, width, height, game: Game):
         self.screen: pygame.Surface = screen
@@ -14,6 +16,8 @@ class GameOverMenu:
         self.start_y = 0
         self.top_margin = 90
         self.margin_number = 150
+        self.score_input = ScoreInput(self.screen, self.screen_width, self.screen_height, self.game)
+
     def draw_menu(self):
         
         running = True
@@ -22,11 +26,21 @@ class GameOverMenu:
             running = self.handle_events()
             self.screen.fill((0, 0, 0))
             self.main_title()
+            self.save_scores_title()
             self.restart_title()
             self.back_menu_title()
             self.quit_title()
             pygame.display.flip()
             
+    def open_save_score(self):
+            
+        running = True
+        while running:
+            self.events = pygame.event.get()
+            running = self.handle_events()
+            self.screen.fill((0, 0, 0))
+            self.save_scores_title()
+            pygame.display.flip()
             
     def draw_text(self, text, color, scale, top_margin):
         self.offset = 0
@@ -68,33 +82,43 @@ class GameOverMenu:
         color = (255, 102, 255)
         scale = 12
         self.draw_text(text, color, scale, 250)
-    
+
+    def save_scores_title(self):
+        text = "SAVE SCORES"
+        color = (255, 255, 255)
+        scale = 8
+        self.draw_text(text, color, scale, 400)
+
     def restart_title(self):
         text = "RESTART"
         color = (255, 255, 255)
         scale = 8
-        self.draw_text(text, color, scale, 400)
+        self.draw_text(text, color, scale, 550)
         
-    def quit_title(self):
-        text = "QUIT"
-        color = (255, 255, 255)
-        scale = 8
-        self.draw_text(text, color, scale, 700)
-
     def back_menu_title(self):
         text = "BACK TO MAIN MENU"
         color = (255, 255, 255)
         scale = 8
-        self.draw_text(text, color, scale, 550)
+        self.draw_text(text, color, scale, 700)
+
+    def quit_title(self):
+        text = "QUIT"
+        color = (255, 255, 255)
+        scale = 8
+        self.draw_text(text, color, scale, 850)
+
 
     def handle_events(self):
         text = "REPLAY"
         exit_text = "QUIT"
         back_text = "BACK TO MAIN MENU"
+        save_text = "SAVE SCORES"
+
         scale = 8
-        replay_x, replay_width, replay_y, replay_height = self.get_state_dimensions(text, scale, 400)
-        exit_x, exit_width, exit_y, exit_height = self.get_state_dimensions(exit_text, scale, 700)
-        back_x, back_width, back_y, back_height = self.get_state_dimensions(back_text, scale, 550)
+        save_x, save_width, save_y, save_height = self.get_state_dimensions(save_text, scale, 400)
+        replay_x, replay_width, replay_y, replay_height = self.get_state_dimensions(text, scale, 550)
+        back_x, back_width, back_y, back_height = self.get_state_dimensions(back_text, scale, 700)
+        exit_x, exit_width, exit_y, exit_height = self.get_state_dimensions(exit_text, scale, 850)
 
         
         running = True
@@ -112,6 +136,9 @@ class GameOverMenu:
                 if mouse_x >= back_x and mouse_x <= back_width and mouse_y >= back_y and mouse_y <= back_height:
                     self.game.game_state = GAMESTATE.BACK_TO_MENU
                     running = False
+                if mouse_x >= save_x and mouse_x <= save_width and mouse_y >= save_y and mouse_y <= save_height:                    
+                    running = False
+                    self.score_input.draw_menu()
         return running
     
     def get_state_dimensions(self, text, scale, top_margin):
