@@ -90,6 +90,7 @@ class GameUI:
             last = time.perf_counter()
 
         while running:
+            print(self.game.game_state)
             if self.game.game_state == GAMESTATE.GAMEOVER:
                 game_over_menu.draw_menu()
                 if self.game.game_state == GAMESTATE.GAMEOVER:
@@ -118,8 +119,10 @@ class GameUI:
                     self.game.game_state = GAMESTATE.WIN
                     break
             if self.game.game_state == GAMESTATE.PAUSED:
+                # self.game.level_manager.current_level.level_paused_time = self.game.level_manager.current_level.level_elapsed_time
                 self.pause_menu.draw_menu()
                 if self.game.game_state == GAMESTATE.RESUMED:
+                    # self.game.level_manager.current_level.level_elapsed_time = self.game.level_manager.current_level.level_paused_time
                     self.game.game_state = GAMESTATE.PLAYING
                 elif self.game.game_state == GAMESTATE.BACK_TO_MENU:
                     continue

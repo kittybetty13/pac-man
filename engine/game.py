@@ -104,41 +104,43 @@ class Game:
             self.level_manager.reset()
             return
         if self.game_state == GAMESTATE.RESUMED:
+            self.level_manager.current_level.level_elapsed_time = self.level_manager.current_level.level_paused_time
             self.paused = False
         if self.lives <= 0 or self.level_manager.current_level.\
             level_elapsed_time >= self.config["level_max_time"]:
             self.game_state = GAMESTATE.GAMEOVER
             return
-
+ 
         if self.paused:
             self.game_state = GAMESTATE.PAUSED
+            self.level_manager.current_level.level_paused_time = self.level_manager.current_level.level_elapsed_time
             self.level_manager.current_level.player.is_moving = False
             for ghost in self.level_manager.current_level.ghosts.values():
                 ghost.is_moving = False
             return
         
-        elif not self.paused and self.lives > 0:
+        if not self.paused and self.lives > 0:
 
             self.game_state = GAMESTATE.PLAYING
             self.level_manager.current_level.player.is_moving = True
             for ghost in self.level_manager.current_level.ghosts.values():
                 ghost.is_moving = True
+        if self.game_state == GAMESTATE.PLAYING:
+            if self.level_manager.current_level is not None:
+                self.level_manager.current_level.update(dt)
+                self.handle_collisions_ghosts()
+                self.handle_collisions_pacgums()
+                eaten_ghosts = self.eaten_ghosts.copy()
+                for ghost in eaten_ghosts:
+                    ghost.eaten_time += dt
+                    if ghost.eaten_time >= ghost.eaten_time_duration:
 
-        if self.level_manager.current_level is not None:
-            self.level_manager.current_level.update(dt)
-            self.handle_collisions_ghosts()
-            self.handle_collisions_pacgums()
-            eaten_ghosts = self.eaten_ghosts.copy()
-            for ghost in eaten_ghosts:
-                ghost.eaten_time += dt
-                if ghost.eaten_time >= ghost.eaten_time_duration:
-
-                    self.eaten_ghosts.remove(ghost)
-                    ghost.reset_ghost()
-            if self.frightened_mode:
-                self.frightened_elapsed += dt
-                if self.frightened_elapsed >= self.frightened_duration:
-                    self.deactivate_frightened_mode()
+                        self.eaten_ghosts.remove(ghost)
+                        ghost.reset_ghost()
+                if self.frightened_mode:
+                    self.frightened_elapsed += dt
+                    if self.frightened_elapsed >= self.frightened_duration:
+                        self.deactivate_frightened_mode()
 
     def handle_collisions_ghosts(self):
 

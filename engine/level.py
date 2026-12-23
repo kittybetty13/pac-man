@@ -14,6 +14,7 @@ class Level:
         self.number = number
         self.config = config
         self.level_elapsed_time: float = 0
+        self.level_paused_time: float = 0
         self.width = config["level"][number]["width"]
         self.height = config["level"][number]["height"]
         self.pacgum_num = config["pacgum"]
