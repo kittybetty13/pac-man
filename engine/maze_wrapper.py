@@ -41,7 +41,7 @@ class MazeWrapper:
             "Top-left": "Bottom-right",
             "Top-right": "Bottom-left",
             "Bottom-left": "Top-right",
-            "Bottom-right": "Bottom-left"
+            "Bottom-right": "Top-left"
         }
 
     def get_maze(self) -> list[list[int]]:
