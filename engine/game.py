@@ -4,7 +4,7 @@ from engine.ghost import GHOST_MODE, Ghost
 from enum import Enum
 from ui.dimensions import Dimension
 from engine.pac_gums import PacGum, PACGUM_TYPE
-
+from engine.highscores_manager import HighscoresManager
 
 class GAMESTATE(Enum):
     PLAYING = "playing"
@@ -41,6 +41,7 @@ class Game:
 
         self.dimensions: Dimension = None
         self.eaten_ghosts: Ghost = []
+        self.highscore_manager = HighscoresManager(config["highscore_filename"])
         # self.ghosts = self.level_manager.current_level.ghosts
         # self.player = self.level_manager.current_level.player
 

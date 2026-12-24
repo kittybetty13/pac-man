@@ -3,6 +3,7 @@ from pathlib import Path
 from engine.game import Game
 from engine.parser import Parser
 from ui.game_ui import GameUI
+from engine.highscores_manager import HighscoresManager
 
 
 def main() -> None:
@@ -22,6 +23,9 @@ def main() -> None:
         game_ui = GameUI(game)
         # game.start()
         game_ui.run_game()
+
+
+
     except KeyboardInterrupt:
         sys.exit()
 
