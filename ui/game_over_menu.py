@@ -32,15 +32,6 @@ class GameOverMenu:
             self.quit_title()
             pygame.display.flip()
             
-    def open_save_score(self):
-            
-        running = True
-        while running:
-            self.events = pygame.event.get()
-            running = self.handle_events()
-            self.screen.fill((0, 0, 0))
-            self.save_scores_title()
-            pygame.display.flip()
             
     def draw_text(self, text, color, scale, top_margin):
         self.offset = 0
@@ -137,6 +128,7 @@ class GameOverMenu:
                     self.game.game_state = GAMESTATE.BACK_TO_MENU
                     running = False
                 if mouse_x >= save_x and mouse_x <= save_width and mouse_y >= save_y and mouse_y <= save_height:                    
+                    self.game.game_state = GAMESTATE.SAVE_SCORES
                     running = False
                     self.score_input.draw_menu()
         return running

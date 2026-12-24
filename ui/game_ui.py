@@ -96,6 +96,7 @@ class GameUI:
             # print(self.game.game_state)
             if self.game.game_state == GAMESTATE.GAMEOVER:
                 game_over_menu.draw_menu()
+                print(self.game.game_state)
                 if self.game.game_state == GAMESTATE.GAMEOVER:
                     break
             if self.game.game_state == GAMESTATE.REPLAY:
@@ -109,6 +110,10 @@ class GameUI:
                     last = time.perf_counter()
                 if self.game.game_state == GAMESTATE.GAMEOVER:
                     break
+            if self.game.game_state == GAMESTATE.SAVE_SCORES:
+                self.main_menu.draw_menu()
+                self.game.game_state = GAMESTATE.PLAYING
+
             if self.game.game_state == GAMESTATE.WIN_LEVEL or \
                     self.game.level_skip:
                 self.game.level_skip = False

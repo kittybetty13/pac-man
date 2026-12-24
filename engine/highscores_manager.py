@@ -8,10 +8,10 @@ class HighscoresManager:
     def load(self):
         pass
 
-    def is_valid(self, txt: str) -> None:
+    def is_valid(txt: str) -> None:
         """ Validate player name to contain:
             alphanumeric and space only"""
-        if len(txt) > 10:
+        if not 0 < len(txt) <= 10 :
             return False
         for c in txt:
             if c == ' ':
