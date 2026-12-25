@@ -4,7 +4,7 @@ from engine.ghost import GHOST_MODE, Ghost
 from enum import Enum
 from ui.dimensions import Dimension
 from engine.pac_gums import PacGum, PACGUM_TYPE
-
+from engine.highscores_manager import HighscoresManager
 
 class GAMESTATE(Enum):
     PLAYING = "playing"
@@ -41,6 +41,7 @@ class Game:
 
         self.dimensions: Dimension = None
         self.eaten_ghosts: Ghost = []
+        self.highscore_manager = HighscoresManager(config["highscore_filename"])
         # self.ghosts = self.level_manager.current_level.ghosts
         # self.player = self.level_manager.current_level.player
 
@@ -182,7 +183,8 @@ class Game:
         for super_pacgum in super_pacgums:
             self.score += super_pacgum.points
             self.level_manager.current_level.super_pacgums.remove(super_pacgum)
-            self.activate_frightened_mode()
+            if not self.frightened_mode:
+                self.activate_frightened_mode()
 
     def activate_frightened_mode(self) -> None:
         """ Activate frightened mode for all ghosts"""

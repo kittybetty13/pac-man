@@ -16,7 +16,7 @@ class ScoreInput:
         self.top_margin = 90
         self.margin_number = 150
         self.text = ""
-        self.highscores_manager = HighscoresManager()
+        # self.highscores_manager = HighscoresManager()
         
     def draw_menu(self):
             
@@ -80,11 +80,12 @@ class ScoreInput:
             if event.type == pygame.QUIT:
                 running = False
             if event.type == pygame.KEYDOWN:
-                if HighscoresManager.is_valid(event.unicode):
+                if HighscoresManager.is_valid(self.text + event.unicode):
                     self.text += event.unicode
                 elif event.key == pygame.K_BACKSPACE:
                     self.text = self.text[:-1]
                 elif event.key == pygame.K_RETURN:
-                    self.highscores_manager.player_name = self.text
+                    self.game.highscore_manager.save(self.text, self.game.score)
+                    running = False
         return running
    
