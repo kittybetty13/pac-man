@@ -16,7 +16,8 @@ class GAMESTATE(Enum):
     BACK_TO_MENU = "back_to_menu"
     PAUSED = "paused"
     RESUMED = "resumed"
-    SAVE_SCORES = "save_scores"
+    SAVE_SCORE = "save_score"
+    EXIT = "exit"
 
 
 class Game:
@@ -41,7 +42,7 @@ class Game:
 
         self.dimensions: Dimension = None
         self.eaten_ghosts: Ghost = []
-        self.highscore_manager = HighscoresManager(config["highscore_filename"])
+        self.highscores_manager = HighscoresManager(config["highscore_filename"])
         # self.ghosts = self.level_manager.current_level.ghosts
         # self.player = self.level_manager.current_level.player
 

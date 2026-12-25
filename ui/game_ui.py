@@ -3,14 +3,15 @@ import time
 import pygame
 from engine.game import Game, GAMESTATE
 from engine.player import Player
-from ui.draw_menu import DrawMenu
+# from ui.draw_menu import DrawMenu
 from ui.hud_render import HudRender
-from ui.game_over_menu import GameOverMenu
+# from ui.game_over_menu import GameOverMenu
 from ui.renderer import LevelRenderer
 from ui.dimensions import Dimension
 from ui.input_handler import InputHandler
 from ui.visual_state import VisualState
 from ui.pause_menu import PauseMenu
+from ui.menu import AllMenus, MENU_STATE
 
 
 class GameUI:
@@ -37,12 +38,11 @@ class GameUI:
         self.hud = HudRender(
             self.screen, self.screen_width, self.screen_height, self.game)
         self.init_level()
-        self.game_over_menu: GameOverMenu = GameOverMenu(
-                self.screen, self.screen_width, self.screen_height, self.game)
+      
         self.pause_menu = PauseMenu(
             self.screen, self.screen_width, self.screen_height, self.game
         )
-        self.main_menu = DrawMenu(self.screen, self.screen_width, self.screen_height, self.game)
+        self.menu = AllMenus(self.screen, self.screen_width, self.screen_height, self.game)
 
     def init_level(self):
         self.maze = self.game.level_manager.current_level.maze
@@ -80,10 +80,9 @@ class GameUI:
      
         
         pygame.display.set_caption("PACMAN")
-        game_over_menu = GameOverMenu(self.screen, self.screen_width, self.screen_height, self.game)
         fps = 60
         frame_time = 1.0 / fps
-        self.main_menu.draw_menu()
+        self.menu.draw_menu()
         if self.game.game_state == GAMESTATE.PLAYING:
             self.init_game()
             running = True
@@ -93,26 +92,27 @@ class GameUI:
             now = time.perf_counter()
             dt = now - last
             last = now
-            # print(self.game.game_state)
+            print(self.game.game_state)
             if self.game.game_state == GAMESTATE.GAMEOVER:
-                game_over_menu.draw_menu()
-                print(self.game.game_state)
-                if self.game.game_state == GAMESTATE.GAMEOVER:
+                self.menu.menu_state = MENU_STATE.GAME_OVER
+                self.menu.draw_menu()
+                
+                # print(self.game.game_state)
+                if self.game.game_state == GAMESTATE.SAVE_SCORE:
+                    self.menu.draw_menu()
+                if self.game.game_state == GAMESTATE.EXIT:
                     break
-            if self.game.game_state == GAMESTATE.REPLAY:
-                self.init_game()
-                self.game.game_state = GAMESTATE.PLAYING
-                last = time.perf_counter()
-            if self.game.game_state == GAMESTATE.BACK_TO_MENU:
-                self.main_menu.draw_menu()
-                if self.game.game_state == GAMESTATE.PLAYING:
+                if self.game.game_state == GAMESTATE.REPLAY:
                     self.init_game()
+                    self.game.game_state = GAMESTATE.PLAYING
                     last = time.perf_counter()
-                if self.game.game_state == GAMESTATE.GAMEOVER:
-                    break
-            if self.game.game_state == GAMESTATE.SAVE_SCORES:
-                self.main_menu.draw_menu()
-                self.game.game_state = GAMESTATE.PLAYING
+                if self.game.game_state == GAMESTATE.BACK_TO_MENU:
+                    self.menu.draw_menu()
+                    if self.game.game_state == GAMESTATE.EXIT:
+                        break
+                    if self.game.game_state == GAMESTATE.PLAYING:
+                        self.init_game()
+                        last = time.perf_counter()
 
             if self.game.game_state == GAMESTATE.WIN_LEVEL or \
                     self.game.level_skip:
@@ -123,7 +123,30 @@ class GameUI:
                     self.init_level()
                 else:
                     self.game.game_state = GAMESTATE.WIN
-                    break
+                    self.menu.menu_state = MENU_STATE.WINGAME
+                    self.menu.draw_menu()
+                    if self.game.game_state == GAMESTATE.EXIT:
+                        break
+                    if self.game.game_state == GAMESTATE.REPLAY:
+                        self.init_game()
+                        self.game.game_state = GAMESTATE.PLAYING
+                        last = time.perf_counter()
+                    if self.game.game_state == GAMESTATE.BACK_TO_MENU:
+                        self.menu.draw_menu()
+                        if self.game.game_state == GAMESTATE.EXIT:
+                            break
+                        if self.game.game_state == GAMESTATE.PLAYING:
+                            self.init_game()
+                            last = time.perf_counter()
+            # if self.game.game_state == GAMESTATE.SAVE_SCORES:
+            #     if self.game.game_state == GAMESTATE.BACK_TO_MENU:
+            #         self.menu.draw_menu()
+            #     if self.game.game_state == GAMESTATE.EXIT:
+            #         break
+            #     if self.game.game_state == GAMESTATE.PLAYING:
+            #         self.init_game()
+            #         last = time.perf_counter()
+                
             if self.game.game_state == GAMESTATE.PAUSED:
                
                 self.pause_menu.draw_menu()
@@ -133,8 +156,8 @@ class GameUI:
                     self.game.game_state = GAMESTATE.PLAYING
                 elif self.game.game_state == GAMESTATE.BACK_TO_MENU:
                     continue
-                elif self.game.game_state == GAMESTATE.GAMEOVER:
-                    break
+                # elif self.game.game_state == GAMESTATE.GAMEOVER:
+                #     break
 
             self.frightened_mode = self.game.frightened_mode
             if self.frightened_mode != self.last_frightened_mode:

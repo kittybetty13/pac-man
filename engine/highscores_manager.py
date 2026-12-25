@@ -6,8 +6,12 @@ import json
 class HighscoresManager:
 
     def __init__(self, highscore_file: str):
-        self.player_name = None
         self.highscore_file: str = highscore_file
+        try:
+            self.scores = self.load()
+        except json.decoder.JSONDecodeError:
+            print("Highscore file format is invalid, no scores will loaded")
+            self.scores = {}
 
     def load(self):
         try:
@@ -31,18 +35,18 @@ class HighscoresManager:
         return True
 
     def save(self, player: str, score: int):
-        scores = {}
-        try:
-            scores = self.load()
-        except json.decoder.JSONDecodeError:
-            with open(self.highscore_file, "w") as file:
-                scores[player] = score
-                json.dump(scores, file)
-                return
+        # scores = {}
+        # try:
+        #     scores = self.load()
+        # except json.decoder.JSONDecodeError:
+        #     with open(self.highscore_file, "w") as file:
+        #         scores[player] = score
+        #         json.dump(scores, file)
+        #         return
 
         with open(self.highscore_file, "w") as file:
-            scores[player] = score
-            scores = dict(
-                sorted(scores.items(), key=lambda item: item[1], reverse=True)
+            self.scores[player] = score
+            self.scores = dict(
+                sorted(self.scores.items(), key=lambda item: item[1], reverse=True)
                 [:10])
-            json.dump(scores, file)
+            json.dump(self.scores, file)
