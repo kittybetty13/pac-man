@@ -31,21 +31,21 @@ DEFAULT_CONFIG: dict[str, object] = {
 
 class LevelConfig(BaseModel):
     """ Level Config class """
-    width: int = Field(default=DEFAULT_MAZE_SIZE, ge=14, le=30)
-    height: int = Field(default=DEFAULT_MAZE_SIZE, ge=14, le=30)
+    width: int = Field(default=DEFAULT_MAZE_SIZE, ge=14, le=30, strict=True)
+    height: int = Field(default=DEFAULT_MAZE_SIZE, ge=14, le=30, strict=True)
 
 
 class GameConfig(BaseModel):
     """ GameConfig Class """
     highscore_filename: str = Field(
         default="highscores.json", pattern=r"\.json$")
-    points_per_pacgum: int = Field(default=10, gt=0)
-    points_per_super_pacgum: int = Field(default=50, gt=0)
-    points_per_ghost: int = Field(default=200, gt=0)
-    seed: int = Field(default=42, gt=0)
-    level_max_time: int = Field(default=90, gt=0)
-    lives: int = Field(default=3, ge=3, le=3)
-    pacgum: int = Field(default=42, gt=0)
+    points_per_pacgum: int = Field(default=10, gt=0, strict=True)
+    points_per_super_pacgum: int = Field(default=50, gt=0, strict=True)
+    points_per_ghost: int = Field(default=200, gt=0, strict=True)
+    seed: int = Field(default=42, gt=0, strict=True)
+    level_max_time: int = Field(default=90, gt=0, strict=True)
+    lives: int = Field(default=3, ge=3, le=3, strict=True)
+    pacgum: int = Field(default=42, gt=0, strict=True)
     level: list[LevelConfig] = Field(min_length=10)
 
     @field_validator('highscore_filename')
@@ -130,9 +130,8 @@ class Parser:
                 user_config = json.loads(content_without_comments)
                 return self.validate_game_config(user_config)
         except OSError as e:
-            print(f"An I/O error: {e}\nAs a result the following default \
-config will be used: {DEFAULT_CONFIG}")
-            return DEFAULT_CONFIG
+            raise OSError(f"An I/O error: {e}\n")
+            
         except json.JSONDecodeError as e:
             print(f"Warning: Invalid Json file format: {e}, \n the following \
 default config will be used: {DEFAULT_CONFIG}")

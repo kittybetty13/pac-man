@@ -183,7 +183,8 @@ class Game:
         for super_pacgum in super_pacgums:
             self.score += super_pacgum.points
             self.level_manager.current_level.super_pacgums.remove(super_pacgum)
-            self.activate_frightened_mode()
+            if not self.frightened_mode:
+                self.activate_frightened_mode()
 
     def activate_frightened_mode(self) -> None:
         """ Activate frightened mode for all ghosts"""
