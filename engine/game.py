@@ -55,6 +55,7 @@ class Game:
         self.level_manager.reset()
         self.level_manager.start_first_level()
         self.total_pacgums = len(self.level_manager.current_level.pacgums)
+        self.paused = False
 
         
     def handle_player_direction(self, direction: Direction) -> None:

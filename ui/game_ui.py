@@ -10,7 +10,7 @@ from ui.renderer import LevelRenderer
 from ui.dimensions import Dimension
 from ui.input_handler import InputHandler
 from ui.visual_state import VisualState
-from ui.pause_menu import PauseMenu
+# from ui.pause_menu import PauseMenu
 from ui.menu import AllMenus, MENU_STATE
 
 
@@ -39,9 +39,9 @@ class GameUI:
             self.screen, self.screen_width, self.screen_height, self.game)
         self.init_level()
       
-        self.pause_menu = PauseMenu(
-            self.screen, self.screen_width, self.screen_height, self.game
-        )
+        # self.pause_menu = PauseMenu(
+        #     self.screen, self.screen_width, self.screen_height, self.game
+        # )
         self.menu = AllMenus(self.screen, self.screen_width, self.screen_height, self.game)
 
     def init_level(self):
@@ -95,6 +95,7 @@ class GameUI:
             # print(self.game.game_state)
             if self.game.game_state == GAMESTATE.GAMEOVER:
                 self.menu.menu_state = MENU_STATE.GAME_OVER
+                print(self.game.score)
                 self.menu.draw_menu()
                 if self.game.game_state == GAMESTATE.EXIT:
                     break
@@ -161,14 +162,15 @@ class GameUI:
             #         last = time.perf_counter()
                 
             if self.game.game_state == GAMESTATE.PAUSED:
-               
-                self.pause_menu.draw_menu()
+                self.menu.menu_state = MENU_STATE.PAUSE
+                self.menu.draw_menu()
                 
                 if self.game.game_state == GAMESTATE.RESUMED:
                     last = time.perf_counter()
                     self.game.game_state = GAMESTATE.PLAYING
                 elif self.game.game_state == GAMESTATE.BACK_TO_MENU:
                     self.menu.draw_menu()
+                    # last = time.perf_counter()
                     if self.game.game_state == GAMESTATE.EXIT:
                         break
                     if self.game.game_state == GAMESTATE.PLAYING:

@@ -52,7 +52,6 @@ class CharacterRenderer:
         ghost = self.game.level_manager.current_level.ghosts.get(ghost_name)
         if os.path.isdir(self.imgs_folder):
         
-            # print(ghost.current_pixel_x)
             new_w = int(self.cell_width * 0.9)
             new_h = int(self.cell_height * 0.9)
 
@@ -66,7 +65,6 @@ class CharacterRenderer:
                 direction = "left"
             if ghost.direction == Direction.E:
                 direction = "right"
-            # print("game_state: ", self.frightened_mode)
             if self.frightened_mode == False:
                 sprite_x = self.ghosts_img[ghost_name][direction]["x"]
                 sprite_y = self.ghosts_img[ghost_name][direction]["y"]
@@ -83,17 +81,16 @@ class CharacterRenderer:
                     elif ghost.mode == GHOST_MODE.FRIGHTENED:
                         color = self.frighten_img_surface.get_at((old_x, old_y))
                     elif ghost.mode == GHOST_MODE.EATEN:
-                        # color = self.normal_img_surface.get_at((old_x, old_y)) 
                         color = (0, 0, 0, 0)
                     else:
                         color = (0,0,0,0)
                     new_img.set_at((px, py), color)
-            # print(ghost.current_pixel_x)
             draw_x = int(ghost.current_pixel_x + (self.cell_width - new_w) / 2)
             draw_y = int(ghost.current_pixel_y + (self.cell_height - new_h) / 2)
             screen.blit(new_img, (draw_x, draw_y))
         else:
            self.draw_ghosts_safe(screen)
+
     def get_ghosts_imgs(self) -> dict[str, dict[str, dict[str, int]]]:
         ghost_img = "imgs/girly_ghosts.png"
         ghost = self.game.level_manager.current_level.ghosts
@@ -161,7 +158,6 @@ class CharacterRenderer:
             
             new_img_w = int(self.cell_width)
             new_img_h = int(self.cell_height)
-            # must check the second argument
             new_img = pygame.Surface((new_img_w, new_img_h), pygame.SRCALPHA)
 
             for py in range(new_img_h):
@@ -183,15 +179,23 @@ class CharacterRenderer:
             "inky": (9, 145, 231),
             "clyde": (227, 114, 57)
         }
+        new_img_w = int(self.cell_width * 0.6)
+        new_img_h = int (self.cell_height * 0.6)
+        
         for name, ghost in self.ghosts.items():
-            new_img_w = int(self.cell_width * 0.6)
-            new_img_h = int (self.cell_height * 0.6)
-
+            new_surf = pygame.Surface((new_img_w, new_img_h), pygame.SRCALPHA)
             draw_x = int(ghost.current_pixel_x +
                             (self.cell_width - new_img_w) / 2)
             draw_y = int(ghost.current_pixel_y +
                             (self.cell_height - new_img_h) / 2)
-            for py in range(draw_y, draw_y + new_img_h+1):
-                for px in range(draw_x, draw_x + new_img_w+1):
-                    screen.set_at((px, py), ghosts_color[name])
-    
+            if ghost.mode == GHOST_MODE.EATEN:
+                screen.blit(new_surf, (draw_x, draw_y))
+            else:
+                for py in range(draw_y, draw_y + new_img_h+1):
+                    for px in range(draw_x, draw_x + new_img_w+1):
+                        if ghost.mode == GHOST_MODE.FRIGHTENED:
+                            screen.set_at((px, py), (25, 22, 184))
+                        elif ghost.mode == GHOST_MODE.NORMAL:
+                            screen.set_at((px, py), ghosts_color[name])
+                
+                        
