@@ -32,7 +32,7 @@ class Game:
         self.lives = config["lives"]
         self.level_manager = LevelManager(config)
         self.frightened_mode: bool = False
-        self.frightened_duration: float = 8.0
+        self.frightened_duration: float = 10.0
         self.frightened_elapsed: float = 0
         self.game_state: GAMESTATE = None
         self.life_lost: bool = False
@@ -136,7 +136,7 @@ class Game:
                 for ghost in eaten_ghosts:
                     ghost.eaten_time += dt
                     if ghost.eaten_time >= ghost.eaten_time_duration:
-
+                        ghost.reset_ghost()
                         self.eaten_ghosts.remove(ghost)
                 if self.frightened_mode:
                     self.frightened_elapsed += dt
@@ -166,8 +166,8 @@ class Game:
 
                     g.reset_ghost()
 
-            elif ghost.mode == GHOST_MODE.EATEN:
-                ghost.reset_ghost()
+            # elif ghost.mode == GHOST_MODE.EATEN:
+            #     ghost.reset_ghost()
 
     def handle_collisions_pacgums(self):
         if self.level_manager.current_level.collected_pacgums == self.\
@@ -192,14 +192,13 @@ class Game:
         self.frightened_mode = True
         self.frightened_elapsed = 0
         for ghost in self.level_manager.current_level.ghosts.values():
-            ghost.mode = GHOST_MODE.FRIGHTENED
+            if ghost.mode == GHOST_MODE.NORMAL:
+                ghost.mode = GHOST_MODE.FRIGHTENED
 
     def deactivate_frightened_mode(self) -> None:
         """ Deactivate Frightened mode for frightened ghost back to normal"""
         self.frightened_mode = False
         self.frightened_elapsed = 0
         for ghost in self.level_manager.current_level.ghosts.values():
-            if ghost.mode == GHOST_MODE.FRIGHTENED or ghost.mode == GHOST_MODE.EATEN:
+            if ghost.mode == GHOST_MODE.FRIGHTENED:
                 ghost.mode = GHOST_MODE.NORMAL
-
-    # def pause_game(self):

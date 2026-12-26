@@ -30,6 +30,7 @@ class Menu:
         self.points_per_pacgum = game.config.get("points_per_pacgum")
         self.points_per_super_pacgum = game.config.get(
             "points_per_super_pacgum")
+        self.points_per_ghost = game.config.get("points_per_ghost")
         self.events = None
         self.menu_state = MENU_STATE.MAIN
         self.text = ""
@@ -148,21 +149,26 @@ class Menu:
                     ):
                         self.menu_state = MENU_STATE.INSTRUCTIONS
                     if (
-                        mouse_x >= choices_measurement["HIGHSCORE"]["text_x"] and
-                        mouse_x <= choices_measurement["HIGHSCORE"]["text_width"] and 
-                        mouse_y >= choices_measurement["HIGHSCORE"]["text_y"] and
-                        mouse_y <= choices_measurement["HIGHSCORE"]["text_height"]
+                        mouse_x >= choices_measurement["HIGHSCORES"]["text_x"] and
+                        mouse_x <= choices_measurement["HIGHSCORES"]["text_width"] and 
+                        mouse_y >= choices_measurement["HIGHSCORES"]["text_y"] and
+                        mouse_y <= choices_measurement["HIGHSCORES"]["text_height"]
                     ):
                         self.menu_state = MENU_STATE.HIGHSCORES
+                        try:
+                            self.game.highscores_manager.scores = self.game.highscores_manager.load()
+                            self.highscores_menu.update_highscores()
+                        except json.decoder.JSONDecodeError:
+                            self.game.highscores_manager.scores = {}
                         # self.highscores_menu.draw_menu()
                         # print(self.game.highscores_manager.scores)
 
                 elif self.menu_state == MENU_STATE.INSTRUCTIONS:
                     if (
-                        mouse_x >= choices_measurement["GO BACK"]["text_x"] and
-                        mouse_x <= choices_measurement["GO BACK"]["text_width"] and 
-                        mouse_y >= choices_measurement["GO BACK"]["text_y"] and
-                        mouse_y <= choices_measurement["GO BACK"]["text_height"]
+                        mouse_x >= choices_measurement["GO BACK TO MAIN MENU"]["text_x"] and
+                        mouse_x <= choices_measurement["GO BACK TO MAIN MENU"]["text_width"] and 
+                        mouse_y >= choices_measurement["GO BACK TO MAIN MENU"]["text_y"] and
+                        mouse_y <= choices_measurement["GO BACK TO MAIN MENU"]["text_height"]
                     ):
                         self.menu_state = MENU_STATE.MAIN
 
@@ -174,6 +180,7 @@ class Menu:
                         mouse_y <= choices_measurement["SAVE SCORES"]["text_height"]
                     ):
                         self.menu_state = MENU_STATE.ENTER_NAME
+
                     if (
                         mouse_x >= choices_measurement["RESTART"]["text_x"] and
                         mouse_x <= choices_measurement["RESTART"]["text_width"] and 
@@ -223,7 +230,7 @@ class Menu:
                         self.game.game_state = GAMESTATE.SAVE_SCORE
                         self.menu_state = MENU_STATE.MAIN
                         
-                        # running = False
+                        running = False
                         
                 # elif self.menu_state == MENU_STATE.WINGAME:
                     
@@ -267,7 +274,7 @@ class MainMenu(Menu):
         self.choices: dict[str, tuple[int, int, int]] = {
             "PACMAN GAME": {"color": (255, 102, 255), "top_margin": 150, "scale": 12},
             "PLAY": {"color": (255, 255, 255), "top_margin": 330, "scale": 8},
-            "HIGHSCORE": {"color": (255, 255, 255), "top_margin": 500, "scale": 8},
+            "HIGHSCORES": {"color": (255, 255, 255), "top_margin": 500, "scale": 8},
             "INSTRUCTIONS": {"color": (255, 255, 255), "top_margin": 680, "scale": 8},
             "EXIT": {"color": (255, 255, 255), "top_margin": 860, "scale": 8},
             }
@@ -288,28 +295,24 @@ class DrawInstructions(Menu):
         super().__init__(screen, screen_width, screen_height, game)
         # self.menu_state = MENU_STATE.INSTRUCTIONS
         self.instructions_text = [
-            "Press arrow keys: Move Pac-Man".upper(),
-            "Collect all dots to complete the level".upper(),
-            "Avoid ghosts".upper(),
-            f"Got {self.points_per_pacgum} points per pacgum".upper(),
-            f"Got {self.points_per_super_pacgum} points per super-pacgum".upper(),
-            "GO BACK"
+            "GO BACK TO MAIN MENU"
         ]
         self.instructions = {
-           "1 Press arrow keys: Move Pac-Man" : {"color": (255, 255, 255), "top_margin": 150, "scale": 5},
-           "2 Collect all dots to complete the level": {"color": (255, 255, 255), "top_margin": 300, "scale": 5},
-           "3 Avoid ghosts": {"color": (255, 255, 255), "top_margin": 450, "scale": 5},
-           f"4 Got {self.points_per_pacgum} points per pacgum": {"color": (255, 255, 255), "top_margin": 600, "scale": 5},
-           f"5 Got {self.points_per_super_pacgum} points per super-pacgum": {"color": (255, 255, 255), "top_margin": 750, "scale": 5},
-           "6 GO BACK": {"color": (255, 102, 255), "top_margin": 900, "scale": 5},
+           "Press arrow keys: Move Pac-Man" : {"color": (255, 255, 255), "top_margin": 150, "scale": 5},
+           "You will lose a life if you touch a ghost in normal mode PINK": {"color": (255, 255, 255), "top_margin": 250, "scale": 5},
+           "Collect all pacgums to complete the level": {"color": (255, 255, 255), "top_margin": 350, "scale": 5},
+           f"Get {self.points_per_ghost} per eaten ghost in frightened mode BLUE": {"color": (255, 255, 255), "top_margin": 450, "scale": 5},
+           f"Get {self.points_per_pacgum} points per pacgum": {"color": (255, 255, 255), "top_margin": 550, "scale": 5},
+           f"Get {self.points_per_super_pacgum} points per super-pacgum": {"color": (255, 255, 255), "top_margin": 650, "scale": 5},
+           "GO BACK TO MAIN MENU": {"color": (255, 102, 255), "top_margin": 750, "scale": 8},
            
         }
         self.choice_measurements = {}
-        features = self.instructions.get("6 GO BACK")
+        features = self.instructions.get("GO BACK TO MAIN MENU")
         text_x, text_width, text_y, text_height  = (
-            self.get_state_dimensions("6 GO BACK", features["scale"], features["top_margin"])
+            self.get_state_dimensions("GO BACK TO MAIN MENU", features["scale"], features["top_margin"])
             )
-        self.choice_measurements["GO BACK"] = {
+        self.choice_measurements["GO BACK TO MAIN MENU"] = {
             "text_x": text_x,
             "text_y": text_y,
             "text_width": text_width,
@@ -393,19 +396,22 @@ class WinMenu(Menu):
 class DrawHighscores(Menu):
     def __init__(self, screen, screen_width, screen_height, game):
         super().__init__(screen, screen_width, screen_height, game)
+
+
+    def update_highscores(self):
         self.top_margin = 150
-        self.highscores_text = [   
-            f"{name} -> {score}"
+        self.highscores_text = [
+            f"{name}   {score}"
             for name, score in self.game.highscores_manager.scores.items()
         ]
         self.window_text = {}
         
         for text in self.highscores_text:
-            self.top_margin += 80
+            self.top_margin += 65
             self.window_text[text] = {"color": (255, 255, 255), "top_margin": self.top_margin, "scale": 5}
-           
+            
 
-        self.window_text["TOP 10 HIGHSCORES"] = {"color": (255, 102, 255), "top_margin": 150, "scale": 8}
+        self.window_text["TOP 10 HIGHSCORES"] = {"color": (255, 102, 255), "top_margin": 100, "scale": 8}
         self.window_text["GO BACK TO MAIN MENU"] = {"color": (255, 102, 255), "top_margin": 900, "scale": 5}
         
         self.choice_measurements = {}

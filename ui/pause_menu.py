@@ -109,7 +109,7 @@ class PauseMenu:
                     self.game.game_state = GAMESTATE.RESUMED
                     self.game.paused = False
                 if mouse_x >= exit_x and mouse_x <= exit_width and mouse_y >= exit_y and mouse_y <= exit_height:
-                    self.game.game_state = GAMESTATE.GAMEOVER
+                    self.game.game_state = GAMESTATE.EXIT
                     running = False
                     # self.game.paused = False
                 if mouse_x >= main_text_x and mouse_x <= main_text_width and \

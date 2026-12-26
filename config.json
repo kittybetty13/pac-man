@@ -4,9 +4,9 @@
     "points_per_super_pacgum": 50, 
     "points_per_ghost": 200,
     "level_max_time": 50,
-    "seed": 1,
+    "seed": 42,
     "lives": 3,
-    "pacgum": false,
+    "pacgum": 1,
     "level": [
         {
             "width": 14,

@@ -92,14 +92,22 @@ class GameUI:
             now = time.perf_counter()
             dt = now - last
             last = now
-            print(self.game.game_state)
+            # print(self.game.game_state)
             if self.game.game_state == GAMESTATE.GAMEOVER:
                 self.menu.menu_state = MENU_STATE.GAME_OVER
                 self.menu.draw_menu()
+                if self.game.game_state == GAMESTATE.EXIT:
+                    break
+                if self.game.game_state == GAMESTATE.PLAYING:
+                    self.init_game()
+                    last = time.perf_counter()
                 
                 # print(self.game.game_state)
                 if self.game.game_state == GAMESTATE.SAVE_SCORE:
                     self.menu.draw_menu()
+                if self.game.game_state == GAMESTATE.PLAYING:
+                    self.init_game()
+                    last = time.perf_counter()
                 if self.game.game_state == GAMESTATE.EXIT:
                     break
                 if self.game.game_state == GAMESTATE.REPLAY:
@@ -125,6 +133,11 @@ class GameUI:
                     self.game.game_state = GAMESTATE.WIN
                     self.menu.menu_state = MENU_STATE.WINGAME
                     self.menu.draw_menu()
+                    if self.game.game_state == GAMESTATE.SAVE_SCORE:
+                        self.menu.draw_menu()
+                    if self.game.game_state == GAMESTATE.PLAYING:
+                        self.init_game()
+                        last = time.perf_counter()
                     if self.game.game_state == GAMESTATE.EXIT:
                         break
                     if self.game.game_state == GAMESTATE.REPLAY:
@@ -155,7 +168,14 @@ class GameUI:
                     last = time.perf_counter()
                     self.game.game_state = GAMESTATE.PLAYING
                 elif self.game.game_state == GAMESTATE.BACK_TO_MENU:
-                    continue
+                    self.menu.draw_menu()
+                    if self.game.game_state == GAMESTATE.EXIT:
+                        break
+                    if self.game.game_state == GAMESTATE.PLAYING:
+                        self.init_game()
+                        last = time.perf_counter()
+                elif self.game.game_state == GAMESTATE.EXIT:
+                    break
                 # elif self.game.game_state == GAMESTATE.GAMEOVER:
                 #     break
 

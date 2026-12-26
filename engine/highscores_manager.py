@@ -35,14 +35,6 @@ class HighscoresManager:
         return True
 
     def save(self, player: str, score: int):
-        # scores = {}
-        # try:
-        #     scores = self.load()
-        # except json.decoder.JSONDecodeError:
-        #     with open(self.highscore_file, "w") as file:
-        #         scores[player] = score
-        #         json.dump(scores, file)
-        #         return
 
         with open(self.highscore_file, "w") as file:
             self.scores[player] = score
