@@ -95,6 +95,7 @@ class GameUI:
             # print(self.game.game_state)
             if self.game.game_state == GAMESTATE.GAMEOVER:
                 self.menu.menu_state = MENU_STATE.GAME_OVER
+                self.menu.game_over_menu.update_choices()
                 self.menu.draw_menu()
                 if self.game.game_state == GAMESTATE.EXIT:
                     break
@@ -132,6 +133,7 @@ class GameUI:
                 else:
                     self.game.game_state = GAMESTATE.WIN
                     self.menu.menu_state = MENU_STATE.WINGAME
+                    self.menu.win_menu.update_choices()
                     self.menu.draw_menu()
                     if self.game.game_state == GAMESTATE.SAVE_SCORE:
                         self.menu.draw_menu()

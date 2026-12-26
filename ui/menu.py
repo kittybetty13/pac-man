@@ -344,6 +344,15 @@ class GameOverMenu(Menu):
                 "text_width": text_width,
                 "text_height": text_height,
                 }
+    def update_choices(self):
+            self.choices = {
+            "GAME OVER": {"color": (255, 102, 255), "top_margin": 150, "scale": 12},
+            f"YOUR SCORE: {self.game.score}": {"color": (255, 255, 255), "top_margin": 350, "scale": 8},
+            "SAVE SCORES": {"color": (255, 255, 255), "top_margin": 550, "scale": 8},
+            "RESTART": {"color": (255, 255, 255), "top_margin": 660, "scale": 8},
+            "BACK TO MAIN MENU": {"color": (255, 255, 255), "top_margin": 770, "scale": 8},
+            "QUIT": {"color": (255, 255, 255), "top_margin": 880, "scale": 8},
+            }
 
 class EnterNameMenu(Menu):
     def __init__(self, screen, screen_width, screen_height, game):
@@ -393,6 +402,15 @@ class WinMenu(Menu):
                 "text_y": text_y,
                 "text_width": text_width,
                 "text_height": text_height,
+                }
+    def update_choices(self):
+                self.choices = {
+                "CONGRATULATIONS YOU WIN": {"color": (255, 102, 255), "top_margin": 150, "scale": 12},
+                f"YOUR SCORE: {self.game.score}": {"color": (255, 255, 255), "top_margin": 350, "scale": 8},
+                "SAVE SCORES": {"color": (255, 255, 255), "top_margin": 550, "scale": 8},
+                "RESTART": {"color": (255, 255, 255), "top_margin": 660, "scale": 8},
+                "BACK TO MAIN MENU": {"color": (255, 255, 255), "top_margin": 770, "scale": 8},
+                "QUIT": {"color": (255, 255, 255), "top_margin": 880, "scale": 8},
                 }
 
 class DrawHighscores(Menu):
