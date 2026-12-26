@@ -327,10 +327,11 @@ class GameOverMenu(Menu):
         
         self.choices: dict[str, dict[str, Any]] = {
             "GAME OVER": {"color": (255, 102, 255), "top_margin": 150, "scale": 12},
-            "SAVE SCORES": {"color": (255, 255, 255), "top_margin": 330, "scale": 8},
-            "RESTART": {"color": (255, 255, 255), "top_margin": 500, "scale": 8},
-            "BACK TO MAIN MENU": {"color": (255, 255, 255), "top_margin": 680, "scale": 8},
-            "QUIT": {"color": (255, 255, 255), "top_margin": 860, "scale": 8},
+            f"YOUR SCORE: {self.game.score}": {"color": (255, 255, 255), "top_margin": 350, "scale": 8},
+            "SAVE SCORES": {"color": (255, 255, 255), "top_margin": 550, "scale": 8},
+            "RESTART": {"color": (255, 255, 255), "top_margin": 660, "scale": 8},
+            "BACK TO MAIN MENU": {"color": (255, 255, 255), "top_margin": 770, "scale": 8},
+            "QUIT": {"color": (255, 255, 255), "top_margin": 880, "scale": 8},
             }
         self.choice_measurements = {}
         for name, features in self.choices.items():
@@ -376,10 +377,11 @@ class WinMenu(Menu):
         super().__init__(screen, screen_width, screen_height, game)
         self.choices: dict[str, dict[str, Any]] = {
             "CONGRATULATIONS YOU WIN": {"color": (255, 102, 255), "top_margin": 150, "scale": 12},
-            "SAVE SCORES": {"color": (255, 255, 255), "top_margin": 330, "scale": 8},
-            "RESTART": {"color": (255, 255, 255), "top_margin": 500, "scale": 8},
-            "BACK TO MAIN MENU": {"color": (255, 255, 255), "top_margin": 680, "scale": 8},
-            "QUIT": {"color": (255, 255, 255), "top_margin": 860, "scale": 8},
+            f"YOUR SCORE: {self.game.score}": {"color": (255, 255, 255), "top_margin": 350, "scale": 8},
+            "SAVE SCORES": {"color": (255, 255, 255), "top_margin": 550, "scale": 8},
+            "RESTART": {"color": (255, 255, 255), "top_margin": 660, "scale": 8},
+            "BACK TO MAIN MENU": {"color": (255, 255, 255), "top_margin": 770, "scale": 8},
+            "QUIT": {"color": (255, 255, 255), "top_margin": 880, "scale": 8},
             }
         self.choice_measurements = {}
         for name, features in self.choices.items():
