@@ -27,7 +27,7 @@ class HudRender:
     def draw_text(
         self,
         text: str,
-        color:tuple[int, int, int],
+        color: tuple[int, int, int],
         scale: int,
         margin_x: int
     ) -> None:
@@ -47,7 +47,7 @@ class HudRender:
         scale: int,
         margin_x: int
     ) -> None:
-        choosen_letter: list[str]= self.characters.get(letter, [])
+        choosen_letter: list[str] = self.characters.get(letter, [])
         for row, bit_block in enumerate(choosen_letter):
             for col, bit in enumerate(bit_block):
                 if bit == "1":

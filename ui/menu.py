@@ -14,6 +14,7 @@ class MENU_STATE(Enum):
     WINGAME = "win"
     HIGHSCORES = "highscores"
     SAVE_SCORE = "save_score"
+    PAUSE = "pause"
 
 class Menu:
     def __init__(self, screen, screen_width, screen_height, game: Game):
@@ -38,7 +39,6 @@ class Menu:
     def draw_menu(self):
         running = True
         while running:
-            # print("game_state ", self.game.game_state)
             self.events = pygame.event.get()
             if self.menu_state == MENU_STATE.MAIN:
                 running = self.handle_events(self.main_menu.choice_measurements)
@@ -52,6 +52,8 @@ class Menu:
                 running = self.handle_events(self.win_menu.choice_measurements)
             elif self.menu_state == MENU_STATE.HIGHSCORES:
                 running = self.handle_events(self.highscores_menu.choice_measurements)
+            elif self.menu_state == MENU_STATE.PAUSE:
+                running = self.handle_events(self.pause_menu.choice_measurements)
 
             self.screen.fill((0, 0, 0))
             if self.menu_state == MENU_STATE.MAIN:
@@ -67,6 +69,9 @@ class Menu:
                 self.draw_text(self.text, (255, 255, 255), 8, 330)
             elif self.menu_state == MENU_STATE.HIGHSCORES:
                 self.draw_titles(self.highscores_menu.window_text)
+            elif self.menu_state == MENU_STATE.PAUSE:
+                self.draw_titles(self.pause_menu.choices)
+
             pygame.display.flip()
 
     def draw_text(self, text, color, scale, top_margin):
@@ -118,18 +123,15 @@ class Menu:
                 
             if event.type == pygame.MOUSEBUTTONDOWN:
                 mouse_x, mouse_y = event.pos
-                print("menu_state ", self.menu_state)
+               
                 if self.menu_state == MENU_STATE.MAIN:
                     if (
                         
-                        mouse_x >= choices_measurement["PLAY"]["text_x"] and
-                        mouse_x <= choices_measurement["PLAY"]["text_width"] and 
-                        mouse_y >= choices_measurement["PLAY"]["text_y"] and
-                        mouse_y <= choices_measurement["PLAY"]["text_height"]
-                    ):
-                        # print(f"play {self.game.game_state}")
-                        # print(f"play {self.menu_state}")
-                        print("play")
+                        mouse_x >= choices_measurement["PLAY/RESUME"]["text_x"] and
+                        mouse_x <= choices_measurement["PLAY/RESUME"]["text_width"] and 
+                        mouse_y >= choices_measurement["PLAY/RESUME"]["text_y"] and
+                        mouse_y <= choices_measurement["PLAY/RESUME"]["text_height"]
+                    ):  
                         self.game.game_state = GAMESTATE.PLAYING
                         running = False
                     if (
@@ -160,8 +162,6 @@ class Menu:
                             self.highscores_menu.update_highscores()
                         except json.decoder.JSONDecodeError:
                             self.game.highscores_manager.scores = {}
-                        # self.highscores_menu.draw_menu()
-                        # print(self.game.highscores_manager.scores)
 
                 elif self.menu_state == MENU_STATE.INSTRUCTIONS:
                     if (
@@ -187,6 +187,7 @@ class Menu:
                         mouse_y >= choices_measurement["RESTART"]["text_y"] and
                         mouse_y <= choices_measurement["RESTART"]["text_height"]
                     ):
+                        self.game.paused = False
                         self.game.game_state = GAMESTATE.REPLAY
                         running = False
                     if (
@@ -195,7 +196,6 @@ class Menu:
                         mouse_y >= choices_measurement["BACK TO MAIN MENU"]["text_y"] and
                         mouse_y <= choices_measurement["BACK TO MAIN MENU"]["text_height"]
                     ):
-                        # print("back to menu")
                         
                         self.menu_state = MENU_STATE.MAIN
                         self.game.game_state = GAMESTATE.BACK_TO_MENU                        
@@ -231,18 +231,44 @@ class Menu:
                             self.menu_state = MENU_STATE.MAIN
                             
                             running = False
+
+                elif self.menu_state == MENU_STATE.PAUSE:
+                    if (
+                        mouse_x >= choices_measurement["RESUME"]["text_x"] and
+                        mouse_x <= choices_measurement["RESUME"]["text_width"] and 
+                        mouse_y >= choices_measurement["RESUME"]["text_y"] and
+                        mouse_y <= choices_measurement["RESUME"]["text_height"]
+                    ):
+                        # self.menu_state = MENU_STATE.MAIN
+                        self.game.game_state = GAMESTATE.RESUMED
+                        self.game.paused = False
+                        running = False
+                    if (
+                        mouse_x >= choices_measurement["GO BACK TO MAIN MENU"]["text_x"] and
+                        mouse_x <= choices_measurement["GO BACK TO MAIN MENU"]["text_width"] and 
+                        mouse_y >= choices_measurement["GO BACK TO MAIN MENU"]["text_y"] and
+                        mouse_y <= choices_measurement["GO BACK TO MAIN MENU"]["text_height"]
+                    ):
                         
-                # elif self.menu_state == MENU_STATE.WINGAME:
-                    
+                        self.menu_state = MENU_STATE.MAIN
+                        self.game.paused = False
+
+                    if (
+                        mouse_x >= choices_measurement["QUIT"]["text_x"] and
+                        mouse_x <= choices_measurement["QUIT"]["text_width"] and 
+                        mouse_y >= choices_measurement["QUIT"]["text_y"] and
+                        mouse_y <= choices_measurement["QUIT"]["text_height"]
+                    ):
+                        self.game.game_state = GAMESTATE.EXIT
+                        running = False
+
             elif event.type == pygame.KEYDOWN and self.menu_state == MENU_STATE.ENTER_NAME:
                 print(event.unicode)
                 if HighscoresManager.is_valid(self.text+event.unicode):
                     self.text += event.unicode
                 elif event.key == pygame.K_BACKSPACE:
                     self.text = self.text[:-1]
-                    
-                    # elif event.key == pygame.K_RETURN:
-                    #     self.game.highscores_manager.save(self.text, self.game.score)
+                   
         return running
 
     def get_state_dimensions(self, text, scale, top_margin):
@@ -267,13 +293,14 @@ class AllMenus(Menu):
         self.enter_name_menu = EnterNameMenu(self.screen, self.screen_width, self.screen_height, self.game)
         self.win_menu = WinMenu(self.screen, self.screen_width, self.screen_height, self.game)
         self.highscores_menu = DrawHighscores(self.screen, self.screen_width, self.screen_height, self.game)
+        self.pause_menu = PauseMenu(self.screen, self.screen_width, self.screen_height, self.game)
 
 class MainMenu(Menu):
     def __init__(self, screen, screen_width, screen_height, game):
         super().__init__(screen, screen_width, screen_height, game)
         self.choices: dict[str, tuple[int, int, int]] = {
             "PACMAN GAME": {"color": (255, 102, 255), "top_margin": 150, "scale": 12},
-            "PLAY": {"color": (255, 255, 255), "top_margin": 330, "scale": 8},
+            "PLAY/RESUME": {"color": (255, 255, 255), "top_margin": 330, "scale": 8},
             "HIGHSCORES": {"color": (255, 255, 255), "top_margin": 500, "scale": 8},
             "INSTRUCTIONS": {"color": (255, 255, 255), "top_margin": 680, "scale": 8},
             "EXIT": {"color": (255, 255, 255), "top_margin": 860, "scale": 8},
@@ -322,8 +349,6 @@ class DrawInstructions(Menu):
 class GameOverMenu(Menu):
     def __init__(self, screen, screen_width, screen_height, game):
         super().__init__(screen, screen_width, screen_height, game)
-        # self.menu_state = MENU_STATE.GAME_OVER
-        
         
         self.choices: dict[str, dict[str, Any]] = {
             "GAME OVER": {"color": (255, 102, 255), "top_margin": 150, "scale": 12},
@@ -361,7 +386,7 @@ class EnterNameMenu(Menu):
             "Enter Your Name:": {
                 "color": (255, 102, 255), "top_margin": 150, "scale": 12
             },
-            "__________": {
+            "_________": {
                 "color": (255, 255, 255), "top_margin": 350, "scale": 8
             },
             "SAVE": {
@@ -446,3 +471,24 @@ class DrawHighscores(Menu):
             "text_width": text_width,
             "text_height": text_height,
             }
+
+class PauseMenu(Menu):
+    def __init__(self, screen, screen_width, screen_height, game):
+        super().__init__(screen, screen_width, screen_height, game)
+        self.choices: dict[str, dict[str, Any]] = {
+            "PAUSE MENU": {"color": (255, 102, 255), "top_margin": 150, "scale": 12},
+            "RESUME": {"color": (255, 255, 255), "top_margin": 320, "scale": 8},
+            "GO BACK TO MAIN MENU": {"color": (255, 255, 255), "top_margin": 490, "scale": 8},
+            "QUIT": {"color": (255, 255, 255), "top_margin": 660, "scale": 8},
+        }
+        self.choice_measurements = {}
+        for name, features in self.choices.items():
+            text_x, text_width, text_y, text_height  = (
+                self.get_state_dimensions(name, features["scale"], features["top_margin"])
+                )
+            self.choice_measurements[name] = {
+                "text_x": text_x,
+                "text_y": text_y,
+                "text_width": text_width,
+                "text_height": text_height,
+                }
