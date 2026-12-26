@@ -16,8 +16,16 @@ class HighscoresManager:
     def load(self):
         try:
             with open(self.highscore_file, 'r') as file:
-                return json.load(file)
-        except FileNotFoundError:
+                data = json.load(file)
+                if isinstance(data, dict):
+                    for key, value in data.items():
+                        if not (isinstance(key, str) and HighscoresManager.is_valid(key)
+                                and isinstance(value, int)):
+                            return {}
+                    return data
+                else:
+                    return {}
+        except OSError:
             return {}
 
     def is_valid(txt: str) -> None:

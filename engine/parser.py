@@ -44,7 +44,7 @@ class GameConfig(BaseModel):
     points_per_ghost: int = Field(default=200, gt=0, strict=True)
     seed: int = Field(default=42, gt=0, strict=True)
     level_max_time: int = Field(default=90, gt=0, strict=True)
-    lives: int = Field(default=3, ge=3, le=3, strict=True)
+    lives: int = Field(default=3, ge=3, strict=True)
     pacgum: int = Field(default=42, gt=0, strict=True)
     level: list[LevelConfig] = Field(min_length=10)
 
@@ -82,7 +82,11 @@ class Parser:
     def validate_levels(self, level: dict) -> dict:
         """ Validate the level list"""
         try:
-            return LevelConfig(**level).model_dump()
+            if isinstance(level, dict):
+                return LevelConfig(**level).model_dump()
+            else:
+                print("Error: Level key has not a dictionnary as a value, default level list will be used")
+                return None
         except ValidationError as e:
             for err in e.errors():
                 field = err['loc'][0]
@@ -96,13 +100,21 @@ class Parser:
     def validate_game_config(self, user_config: dict) -> dict:
         """ Validates config by handling missing or invalid keys and values"""
         try:
-            all_levels = [self.validate_levels(level) for
-                          level in user_config.get("level", DEFAULT_CONFIG["level"])]
-            user_config["level"] = all_levels
-            return GameConfig.model_validate(
-                user_config,
-                context={"config_filename": self.config_filename}
-            ).model_dump()
+            if isinstance(user_config, dict):
+                all_levels = [self.validate_levels(level) for
+                                level in user_config.get("level", DEFAULT_CONFIG["level"])]
+                user_config["level"] = all_levels
+                return GameConfig.model_validate(
+                    user_config,
+                    context={"config_filename": self.config_filename}
+                ).model_dump()
+            else:
+                print("Error: Config file has not a dictionnary, Default config will be used instead")
+                return GameConfig.model_validate(
+                    DEFAULT_CONFIG,
+                    context={"config_filename": self.config_filename}
+                ).model_dump()
+
 
         except ValidationError as e:
             for err in e.errors():

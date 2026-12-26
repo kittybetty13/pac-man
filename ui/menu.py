@@ -225,12 +225,12 @@ class Menu:
                         mouse_y >= choices_measurement["SAVE"]["text_y"] and
                         mouse_y <= choices_measurement["SAVE"]["text_height"]
                     ):
-                        
-                        self.game.highscores_manager.save(self.text, self.game.score)
-                        self.game.game_state = GAMESTATE.SAVE_SCORE
-                        self.menu_state = MENU_STATE.MAIN
-                        
-                        running = False
+                        if HighscoresManager.is_valid(self.text):
+                            self.game.highscores_manager.save(self.text, self.game.score)
+                            self.game.game_state = GAMESTATE.SAVE_SCORE
+                            self.menu_state = MENU_STATE.MAIN
+                            
+                            running = False
                         
                 # elif self.menu_state == MENU_STATE.WINGAME:
                     
@@ -396,10 +396,11 @@ class WinMenu(Menu):
 class DrawHighscores(Menu):
     def __init__(self, screen, screen_width, screen_height, game):
         super().__init__(screen, screen_width, screen_height, game)
-
+        self.update_highscores()
 
     def update_highscores(self):
         self.top_margin = 150
+
         self.highscores_text = [
             f"{name}   {score}"
             for name, score in self.game.highscores_manager.scores.items()

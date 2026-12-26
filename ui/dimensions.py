@@ -40,7 +40,7 @@ class Dimension:
             ghost.target_pixel_x = gx
             ghost.target_pixel_y = gy
 
-    def get_rectangle_coordinates_player(
+    def get_rectangle_coordinates_pixels(
             self, position: tuple[int, int], scale: float
             ) -> tuple[tuple[int, int], tuple[int, int]]:
         """ Return ((x_min, y_min), (x_max, y_max)) coordinates of rectable,
@@ -53,7 +53,7 @@ class Dimension:
         y_max = y_min_centered + self.cell_height * scale
         return ((x_min_centered, y_min_centered), (x_max, y_max))
 
-    def get_rectangle_coordinates_character(
+    def get_rectangle_coordinates_position(
                 self, position: tuple[int, int], scale: float
                 ) -> tuple[tuple[int, int], tuple[int, int]]:
             """ Return ((x_min, y_min), (x_max, y_max)) coordinates of rectangle,

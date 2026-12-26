@@ -104,7 +104,8 @@ class Level:
                     super_pacgums_tiles),
                 "pacgums_tiles": list(pacgums_tiles)
             }
-        pacgums_tiles_list: list = random.sample(pacgums_tiles, k=self.pacgum_num)
+        # we used list because random.sample raises error for using a set in python 3.11
+        pacgums_tiles_list: list = random.sample(list(pacgums_tiles), k=self.pacgum_num)
         return {
             "super_pacgums_tiles": list(super_pacgums_tiles),
             "pacgums_tiles": pacgums_tiles_list

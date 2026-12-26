@@ -101,7 +101,7 @@ class PauseMenu:
             if event.type == pygame.QUIT:
                 running = False
                 # self.game.paused = False
-                self.game.game_state = GAMESTATE.GAMEOVER
+                self.game.game_state = GAMESTATE.EXIT
             if event.type == pygame.MOUSEBUTTONDOWN:
                 mouse_x, mouse_y = event.pos
                 if resume_x <= mouse_x <= resume_width and resume_y <= mouse_y <= resume_height:

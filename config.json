@@ -6,7 +6,7 @@
     "level_max_time": 50,
     "seed": 42,
     "lives": 3,
-    "pacgum": 1,
+    "pacgum": 10000,
     "level": [
         {
             "width": 14,

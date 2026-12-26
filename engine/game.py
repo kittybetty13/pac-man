@@ -39,6 +39,7 @@ class Game:
         self.cheat_mode: bool = False
         self.level_skip: bool = False
         self.paused: bool = False
+        
 
         self.dimensions: Dimension = None
         self.eaten_ghosts: Ghost = []
@@ -53,6 +54,7 @@ class Game:
         self.lives = self.config["lives"]
         self.level_manager.reset()
         self.level_manager.start_first_level()
+        self.total_pacgums = len(self.level_manager.current_level.pacgums)
 
         
     def handle_player_direction(self, direction: Direction) -> None:
@@ -62,20 +64,15 @@ class Game:
             self.level_manager.current_level.handle_player_direction(direction)
 
     def check_collisions(self, character):
-        character_scale = 0
-        player_scale = 0.5
-        player_min_pix, player_max_pix = self.dimensions.get_rectangle_coordinates_player(
+        character_scale = 0.5
+        player_scale = 0.8
+        player_min_pix, player_max_pix = self.dimensions.get_rectangle_coordinates_pixels(
             (self.level_manager.current_level.player.current_pixel_x, self.level_manager.current_level.player.current_pixel_y)
             , player_scale)
-        if isinstance(character, Ghost) and character.mode == GHOST_MODE.FRIGHTENED:
-            character_scale = 1
-        elif isinstance(character, Ghost) and character.mode == GHOST_MODE.NORMAL:
-            character_scale = 0.2
-        if isinstance(character, PacGum) and character.type == PACGUM_TYPE.PACGUM:
-            character_scale = 0.2
-        elif isinstance(character, PacGum) and character.type == PACGUM_TYPE.SUPER_PACGUM:
-            character_scale = 0.5
-        char_min_pix, char_max_pix = self.dimensions.get_rectangle_coordinates_character(character.position, character_scale)
+        if isinstance(character, Ghost):
+            char_min_pix, char_max_pix = self.dimensions.get_rectangle_coordinates_pixels((character.current_pixel_x, character.current_pixel_y), character_scale)
+        elif isinstance(character, PacGum):
+            char_min_pix, char_max_pix = self.dimensions.get_rectangle_coordinates_position(character.position, character_scale)
         px_min, py_min = player_min_pix
         px_max, py_max = player_max_pix
 
@@ -170,8 +167,7 @@ class Game:
             #     ghost.reset_ghost()
 
     def handle_collisions_pacgums(self):
-        if self.level_manager.current_level.collected_pacgums == self.\
-            level_manager.current_level.pacgum_num:
+        if self.level_manager.current_level.collected_pacgums == self.total_pacgums:
             self.game_state = GAMESTATE.WIN_LEVEL
 
         pacgums = self.get_collided_pacgums()
